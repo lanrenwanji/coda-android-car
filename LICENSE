@@ -1,0 +1,31 @@
+Coda · 安卓车机版（Coda for Android / car head-unit port）
+Copyright (C) 2026 Coda Android port contributors
+Upstream: Coda by Wow-CaiCai — https://github.com/Wow-CaiCai/Coda
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE.  See the GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License along
+with this program.  If not, see <https://www.gnu.org/licenses/agpl-3.0.txt>.
+
+The full license text is available at:
+  https://www.gnu.org/licenses/agpl-3.0.txt
+and in the upstream repository:
+  https://github.com/Wow-CaiCai/Coda (LICENSE)
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+
+附注（中文）：
+
+- 本项目是 Wow-CaiCai/Coda（AGPL-3.0）的 Android 衍生实现，因此同样以 AGPL-3.0 授权。
+- 你若分发本应用的修改版本，或以网络服务形式提供其功能，须按 AGPL-3.0 公开对应源码。
+- 仓库内的平台名称与图标仅用于标识登录来源，商标归各平台权利人所有。
+- 插件（`.codaplugin`）与音乐源脚本由第三方作者提供，不在本仓库分发，其许可与合规性由使用者自行确认。
