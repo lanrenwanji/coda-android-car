@@ -452,3 +452,20 @@ UI（对应上游 `PluginIndexesView` 660–751 与 `PluginsView` 的可更新 S
 
 
 
+
+
+## 平台品牌图标（本轮）
+
+登录 sheet 的平台切换器（QQ / 汽水 / 波点 / 网易云 / 酷狗）原来是「字母圆圈」（取平台首字上色），跟 mac 端不一致。现在改成各平台官方 App 图标：
+
+- 资源：`app/src/main/res/drawable-nodpi/ic_platform_{qq,qishui,bodian,netease,kugou}.png`，每个 160×160、已按内容自动裁边并裁成圆形（RGBA，单文件 11–20 KB）。
+- 取图原则：取平台图标本体裁成圆形，不做二次描边；QQ 的黄底绿音符、网易云的红色留声机、酷狗的蓝色 K、汽水的黑底绿音符、波点的青绿 b 都保持官方配色。
+- 代码：新增 `ui/components/PlatformIcon.kt`，`platformIconRes(id, name)` 用 `id + 名称` 小写做包含匹配（`qq` / `netease` 或「网易」/ `kugou` 或「酷狗」/ `qishui` 或「汽水」/ `bodian`、`kuwo` 或「波点」），识别不到平台时退回原来的「品牌色圆底 + 首字」。
+- 接入点：登录 sheet 的 5 个平台按钮（22dp）、平台浮层每一行（22dp）、侧栏身份行平台头像（38dp）。`SwitcherRow` 新增 `sourceId` 参数，浮层才能按 id 命中图标；`MacParts` 里旧的字母版 `PlatformMark` 已删除，避免两套实现。
+- 实测截图：`screenshots/brand-icons-switcher.png`（浮层 5 个官方图标）、`screenshots/brand-icons-login.png`（登录 sheet 切换器 + QQ 二维码）、`screenshots/brand-icons-home.png`（侧栏身份行换成 QQ 官方图标）。
+
+## 仓库与分发约定
+
+- 本仓库只放 Android 工程源码、Gradle 脚本与文档。
+- **不随仓库分发**：插件安装包（`*.codaplugin`）、LX 音乐源脚本、`dist/` 里的 iOS 产物、APK、以及移植参考用的 `upstream/` 上游源码（上游为 AGPL-3.0，见 https://github.com/Wow-CaiCai/Coda ）。
+- 构建需要 JDK 17 + Gradle 9.5.0，命令：`gradle -p CodaAndroid :app:assembleDebug`。
