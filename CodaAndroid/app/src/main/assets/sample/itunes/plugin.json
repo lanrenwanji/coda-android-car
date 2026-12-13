@@ -1,0 +1,24 @@
+{
+  "coda": 1,
+  "id": "hello-music",
+  "name": "iTunes 试听",
+  "version": "1.0.0",
+  "main": "index.js",
+  "author": "Coda Android",
+  "description": "用 iTunes 搜索接口搜索歌曲、专辑和歌手，播放 30 秒试听片段。用来在没有第三方插件时体验 Coda 的完整界面。",
+  "hosts": ["itunes.apple.com"],
+  "permissions": ["net"],
+  "sources": [
+    {
+      "id": "itunes",
+      "name": "iTunes 试听",
+      "shortName": "iTunes",
+      "requires": ["search@1", "playback.audio@1"],
+      "mark": {
+        "glyph": "♪",
+        "palette": ["#FA2D48", "#FF6B81", "#FFD1D8", "#FFFFFF"]
+      },
+      "enableNotice": "只能播放 30 秒试听片段，音质为标准音质。"
+    }
+  ]
+}

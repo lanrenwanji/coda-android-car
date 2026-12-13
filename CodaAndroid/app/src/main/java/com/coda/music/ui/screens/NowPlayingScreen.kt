@@ -1,0 +1,632 @@
+package com.coda.music.ui.screens
+import com.coda.music.ui.icons.SfSymbol
+import com.coda.music.ui.icons.Sf
+import com.coda.music.ui.icons.Icon
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.coda.music.data.model.PlayMode
+import com.coda.music.data.model.Quality
+import com.coda.music.playback.PlaybackUiState
+import com.coda.music.ui.CodaState
+import com.coda.music.ui.components.CoverImage
+import com.coda.music.ui.components.formatDuration
+import com.coda.music.ui.theme.Coda
+import com.coda.music.ui.theme.Theme
+
+@androidx.compose.material3.ExperimentalMaterial3Api
+@Composable
+fun NowPlayingScreen(
+    state: CodaState,
+    onDismiss: () -> Unit,
+    onOpenComments: () -> Unit,
+    onOpenQueue: () -> Unit,
+) {
+    val playback by state.container.player.state.collectAsState()
+    val song = playback.song ?: return
+    val library = state.container.library
+    val liked = library.isLiked(song)
+    val configuration = LocalConfiguration.current
+
+    var showLyrics by remember { mutableStateOf(false) }
+    var dragging by remember { mutableStateOf(false) }
+    var dragValue by remember { mutableFloatStateOf(0f) }
+
+    Box(Modifier.fillMaxSize()) {
+        FlowingBackdrop(coverUrl = song.coverUrl)
+
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        val wide = maxWidth >= 700.dp
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(horizontal = if (wide) 96.dp else 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(Modifier.height(6.dp))
+            // 顶部抓手：iPhone 播放页没有标题栏，只有一条可下拉关闭的小胶囊。
+            var dragAccum by remember { mutableFloatStateOf(0f) }
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(24.dp)
+                    .pointerInput(Unit) {
+                        detectVerticalDragGestures(
+                            onDragEnd = {
+                                if (dragAccum > 70f) onDismiss()
+                                dragAccum = 0f
+                            },
+                            onDragCancel = { dragAccum = 0f },
+                        ) { _, delta ->
+                            dragAccum += delta
+                        }
+                    }
+                    .clickable(onClick = onDismiss),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier
+                        .width(36.dp)
+                        .height(5.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.34f)),
+                )
+            }
+
+            if (wide) {
+                // mac 播放页：左栏 = 封面 + 曲目 + 进度 + 走带 + 音量 + 输出设备；右栏 = 歌词。
+                Row(
+                    Modifier.weight(1f).fillMaxWidth(),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Column(
+                        Modifier.weight(0.46f).fillMaxHeight(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Box(
+                            Modifier.weight(1f).fillMaxWidth(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Artwork(
+                                coverUrl = song.coverUrl,
+                                modifier = Modifier.fillMaxHeight().aspectRatio(1f),
+                                onClick = { showLyrics = !showLyrics },
+                            )
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        TrackLine(state, playback, liked)
+                        Spacer(Modifier.height(10.dp))
+                        PlayerProgress(state = state, playback = playback)
+                        Spacer(Modifier.height(6.dp))
+                        TransportRow(state, playback)
+                        Spacer(Modifier.height(2.dp))
+                        VolumeRow(state)
+                        Spacer(Modifier.height(8.dp))
+                        BottomActions(
+                            state = state,
+                            playback = playback,
+                            showLyrics = showLyrics,
+                            onToggleLyrics = { showLyrics = !showLyrics },
+                            onOpenComments = onOpenComments,
+                            onOpenQueue = onOpenQueue,
+                            hideActions = true,
+                        )
+                    }
+                    Spacer(Modifier.width(40.dp))
+                    Column(Modifier.weight(0.54f).fillMaxHeight()) {
+                        LyricsPane(
+                            state = state,
+                            playback = playback,
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            onTap = onOpenComments,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+            } else if (showLyrics) {
+                CompactTrackHeader(state, playback, liked)
+                Spacer(Modifier.height(10.dp))
+                LyricsPane(
+                    state = state,
+                    playback = playback,
+                    modifier = Modifier.weight(1f).fillMaxWidth().fillMaxHeight(),
+                    onTap = { showLyrics = false },
+                )
+                Spacer(Modifier.height(10.dp))
+            } else {
+                Box(
+                    Modifier.weight(1f).fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Artwork(
+                        coverUrl = song.coverUrl,
+                        modifier = Modifier.fillMaxHeight().aspectRatio(1f),
+                        onClick = { showLyrics = true },
+                    )
+                }
+                Spacer(Modifier.height(18.dp))
+                TrackLine(state, playback, liked)
+            }
+
+            if (!wide) {
+                Spacer(Modifier.height(8.dp))
+                PlayerProgress(state = state, playback = playback)
+                Spacer(Modifier.height(10.dp))
+                TransportRow(state, playback)
+                Spacer(Modifier.height(4.dp))
+                VolumeRow(state)
+
+                Spacer(Modifier.height(18.dp))
+                BottomActions(
+                    state = state,
+                    playback = playback,
+                    showLyrics = showLyrics,
+                    onToggleLyrics = { showLyrics = !showLyrics },
+                    onOpenComments = onOpenComments,
+                    onOpenQueue = onOpenQueue,
+                )
+                Spacer(Modifier.height(14.dp))
+            }
+        }
+        }
+    }
+}
+
+@Composable
+private fun Artwork(coverUrl: String?, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier
+            .aspectRatio(1f)
+            .shadow(18.dp, RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick),
+    ) {
+        CoverImage(
+            url = coverUrl,
+            modifier = Modifier.fillMaxSize(),
+            corner = 10.dp,
+        )
+    }
+}
+
+/** 歌词模式下的紧凑曲目头：56pt 封面 + 标题/艺人 + 右侧操作。 */
+@Composable
+private fun CompactTrackHeader(state: CodaState, playback: PlaybackUiState, liked: Boolean) {
+    val song = playback.song ?: return
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CoverImage(
+            url = song.coverUrl,
+            modifier = Modifier.size(56.dp).shadow(10.dp, RoundedCornerShape(8.dp)),
+            corner = 8.dp,
+            placeholderSeed = song.title,
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                song.title,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                song.artistText.ifBlank { "未知歌手" },
+                fontSize = 14.sp,
+                color = Color.White.copy(alpha = 0.7f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        IconAction(Sf.text_badge_plus, "加入歌单") { state.playlistPickerFor = song }
+        IconAction(
+            if (liked) Sf.heart_fill else Sf.heart,
+            "收藏",
+            tint = if (liked) Theme.accent else Color.White,
+        ) {
+            state.container.library.toggleLike(song)
+        }
+        IconAction(Sf.ellipsis, "更多") { state.songMenu = song }
+    }
+}
+
+@Composable
+private fun TrackLine(state: CodaState, playback: PlaybackUiState, liked: Boolean) {
+    val song = playback.song ?: return
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                song.title,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                song.artistText.ifBlank { "未知歌手" },
+                fontSize = 15.sp,
+                color = Color.White.copy(alpha = 0.7f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        IconAction(Sf.text_badge_plus, "加入歌单") { state.playlistPickerFor = song }
+        IconAction(
+            if (liked) Sf.heart_fill else Sf.heart,
+            "收藏",
+            tint = if (liked) Theme.accent else Color.White,
+        ) {
+            state.container.library.toggleLike(song)
+        }
+        IconAction(Sf.ellipsis, "更多") { state.songMenu = song }
+    }
+}
+
+@androidx.compose.material3.ExperimentalMaterial3Api
+@Composable
+private fun PlayerProgress(state: CodaState, playback: PlaybackUiState) {
+    var dragging by remember { mutableStateOf(false) }
+    var dragValue by remember { mutableFloatStateOf(0f) }
+    val position = if (dragging) dragValue else playback.positionMs.toFloat()
+    val duration = playback.durationMs.coerceAtLeast(1L).toFloat()
+    Slider(
+        value = position.coerceIn(0f, duration),
+        valueRange = 0f..duration,
+        onValueChange = {
+            dragging = true
+            dragValue = it
+        },
+        onValueChangeFinished = {
+            dragging = false
+            state.container.player.seekTo(dragValue.toLong())
+        },
+        thumb = {
+            Box(
+                Modifier
+                    .size(11.dp)
+                    .clip(CircleShape)
+                    .background(Color.White),
+            )
+        },
+        track = { _ ->
+            val fraction = (position / duration).coerceIn(0f, 1f)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.28f)),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(fraction)
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .background(Color.White),
+                )
+            }
+        },
+        modifier = Modifier.fillMaxWidth().height(22.dp),
+    )
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            formatDuration(position.toLong()),
+            fontSize = 12.sp,
+            color = Color.White.copy(alpha = 0.72f),
+        )
+        Spacer(Modifier.weight(1f))
+        QualityPill(playback.quality) { picked ->
+            state.container.player.changeQuality(picked)
+            state.showToast("已切换到${Quality.titleOf(picked)}，正在重新解析")
+        }
+        Spacer(Modifier.weight(1f))
+        Text(
+            "-${formatDuration((duration - position).toLong().coerceAtLeast(0))}",
+            fontSize = 12.sp,
+            color = Color.White.copy(alpha = 0.72f),
+        )
+    }
+}
+
+@Composable
+private fun IconAction(
+    icon: SfSymbol,
+    label: String,
+    tint: Color = Color.White,
+    onClick: () -> Unit,
+) {
+    Box(
+        Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, label, tint = tint, modifier = Modifier.size(22.dp))
+    }
+}
+
+@Composable
+private fun QualityPill(quality: String, onPick: (String) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            Modifier
+                .clip(RoundedCornerShape(50))
+                .border(0.8.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(50))
+                .clickable { expanded = true }
+                .padding(horizontal = 10.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                Quality.titleOf(quality),
+                fontSize = 11.sp,
+                color = Color.White.copy(alpha = 0.9f),
+            )
+            Spacer(Modifier.width(3.dp))
+            Icon(
+                Sf.chevron_down,
+                "切换音质",
+                tint = Color.White.copy(alpha = 0.7f),
+                modifier = Modifier.size(13.dp),
+            )
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            containerColor = Color(0xFF232326),
+        ) {
+            Quality.entries.forEach { item ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            item.title,
+                            fontSize = 13.sp,
+                            color = if (item.id == quality) Theme.accent else Color.White.copy(alpha = 0.9f),
+                        )
+                    },
+                    trailingIcon = {
+                        if (item.id == quality) {
+                            Icon(Sf.checkmark, null, tint = Theme.accent, modifier = Modifier.size(15.dp))
+                        }
+                    },
+                    onClick = {
+                        expanded = false
+                        onPick(item.id)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TransportRow(state: CodaState, playback: PlaybackUiState) {
+    val controller = state.container.player
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val modeIcon = when (playback.mode) {
+            PlayMode.SHUFFLE -> Sf.shuffle
+            PlayMode.REPEAT_ONE -> Sf.repeat_1
+            PlayMode.SEQUENCE -> Sf.repeat
+        }
+        IconAction(
+            modeIcon,
+            "播放模式",
+            tint = if (playback.mode == PlayMode.SEQUENCE) Color.White.copy(alpha = 0.72f) else Theme.accent,
+        ) { controller.cycleMode() }
+        Box(
+            Modifier.size(52.dp).clip(CircleShape).clickable { controller.previous() },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Sf.backward_fill, "上一首", tint = Color.White, modifier = Modifier.size(30.dp))
+        }
+        Box(
+            Modifier
+                .size(60.dp)
+                .clip(CircleShape)
+                .clickable { controller.togglePlayPause() },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                if (playback.isPlaying) Sf.pause_fill else Sf.play_fill,
+                if (playback.isPlaying) "暂停" else "播放",
+                tint = Color.White,
+                modifier = Modifier.size(36.dp),
+            )
+        }
+        Box(
+            Modifier.size(52.dp).clip(CircleShape).clickable { controller.next() },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Sf.forward_fill, "下一首", tint = Color.White, modifier = Modifier.size(30.dp))
+        }
+        IconAction(Sf.list_bullet, "播放队列") { state.showQueue = true }
+    }
+}
+
+@androidx.compose.material3.ExperimentalMaterial3Api
+@Composable
+private fun VolumeRow(state: CodaState) {
+    var volume by remember { mutableFloatStateOf(state.container.player.player.volume) }
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Sf.speaker_1_fill, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(16.dp))
+        Slider(
+            value = volume,
+            onValueChange = {
+                volume = it
+                state.container.player.setVolume(it)
+            },
+            thumb = {
+                Box(
+                    Modifier
+                        .size(9.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.9f)),
+                )
+            },
+            track = { _ ->
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.22f)),
+                ) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth(volume.coerceIn(0f, 1f))
+                            .fillMaxHeight()
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.85f)),
+                    )
+                }
+            },
+            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+        )
+        Icon(Sf.speaker_3_fill, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(16.dp))
+    }
+}
+
+@Composable
+private fun BottomActions(
+    state: CodaState,
+    playback: PlaybackUiState,
+    showLyrics: Boolean,
+    onToggleLyrics: () -> Unit,
+    onOpenComments: () -> Unit,
+    onOpenQueue: () -> Unit,
+    hideActions: Boolean = false,
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // 上游 PlaybackDeviceButton：没被路由走时是 laptopcomputer，走外放时是 hifispeaker。
+            Icon(Sf.hifispeaker, null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("本机扬声器", fontSize = 15.sp, color = Color.White.copy(alpha = 0.9f))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconAction(Sf.bubble_left, "评论", tint = Color.White.copy(alpha = 0.85f)) { onOpenComments() }
+            IconAction(
+                Sf.list_bullet,
+                "队列",
+                tint = Color.White.copy(alpha = 0.85f),
+            ) { onOpenQueue() }
+            if (!hideActions) {
+                IconAction(
+                    Sf.quote_bubble,
+                    "歌词",
+                    tint = if (showLyrics) Theme.accent else Color.White.copy(alpha = 0.85f),
+                ) { onToggleLyrics() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FlowingBackdrop(coverUrl: String?) {
+    val transition = rememberInfiniteTransition(label = "backdrop")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(28_000, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "phase",
+    )
+    Box(Modifier.fillMaxSize().background(Color(0xFF15151A))) {
+        if (!coverUrl.isNullOrBlank()) {
+            CoverImage(
+                url = coverUrl,
+                modifier = Modifier.fillMaxSize().blur(60.dp),
+                corner = 0.dp,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            )
+        }
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            Color.Black.copy(alpha = 0.55f),
+                            Color(0xFF101014).copy(alpha = 0.72f + phase * 0.1f),
+                            Color.Black.copy(alpha = 0.66f),
+                        ),
+                        start = androidx.compose.ui.geometry.Offset(0f, 0f),
+                        end = androidx.compose.ui.geometry.Offset(1400f * phase, 2400f),
+                    ),
+                ),
+        )
+    }
+}

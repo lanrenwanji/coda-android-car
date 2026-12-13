@@ -1,0 +1,27 @@
+# 构建产物
+build/
+.gradle/
+local.properties
+
+# 移植参考的上游源码（AGPL-3.0，见上游仓库）
+upstream/
+
+# 插件安装包与音乐源脚本：不随仓库分发
+*.codaplugin
+coda-plugins/
+dist/
+**/lx_sources/
+**/*.lx.js
+
+# 中间产物
+_z8/
+$dst/
+*.apk
+*.ipa
+*.dylib
+*.iml
+.idea/
+.DS_Store
+
+screenshots/
+probe.txt

@@ -1,0 +1,222 @@
+package com.coda.music.ui.components
+import com.coda.music.ui.icons.SfSymbol
+import com.coda.music.ui.icons.Sf
+import com.coda.music.ui.icons.Icon
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.coda.music.playback.PlaybackUiState
+import com.coda.music.ui.IOSTab
+import com.coda.music.ui.theme.Coda
+import com.coda.music.ui.theme.Theme
+
+@Composable
+fun MiniPlayerBar(
+    state: PlaybackUiState,
+    onOpen: () -> Unit,
+    onPrevious: () -> Unit,
+    onToggle: () -> Unit,
+    onNext: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val song = state.song ?: return
+    val palette = Coda.colors
+    GlassSurface(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(Theme.Layout.miniPlayerHeight),
+        corner = 18.dp,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onOpen)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CoverImage(
+                url = song.coverUrl,
+                modifier = Modifier.size(40.dp),
+                corner = 10.dp,
+                placeholderSeed = song.title,
+            )
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    song.title,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = palette.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    song.artistText.ifBlank { "未知歌手" },
+                    fontSize = 11.sp,
+                    color = palette.secondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            RoundIconButton(
+                Sf.backward_fill,
+                "上一首",
+                onClick = onPrevious,
+                tint = palette.text,
+                size = 36.dp,
+                iconSize = 22.dp,
+            )
+            Box(
+                Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = onToggle),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    if (state.isPlaying) Sf.pause_fill else Sf.play_fill,
+                    contentDescription = if (state.isPlaying) "暂停" else "播放",
+                    tint = palette.text,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+            RoundIconButton(
+                Sf.forward_fill,
+                "下一首",
+                onClick = onNext,
+                tint = palette.text,
+                size = 36.dp,
+                iconSize = 22.dp,
+            )
+            Spacer(Modifier.width(4.dp))
+        }
+    }
+}
+
+@Composable
+fun GlassTabBar(
+    selection: IOSTab,
+    onSelect: (IOSTab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val palette = Coda.colors
+    GlassSurface(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(Theme.Layout.tabBarHeight),
+        corner = 30.dp,
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IOSTab.entries.forEach { tab ->
+                val selected = tab == selection
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 6.dp)
+                        .height(52.dp)
+                        .clip(RoundedCornerShape(26.dp))
+                        .background(if (selected) palette.accentSoft else Color.Transparent)
+                        .clickable { onSelect(tab) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            symbol = tab.icon(),
+                            contentDescription = tab.title,
+                            tint = if (selected) palette.accent else palette.secondary,
+                            modifier = Modifier.size(23.dp),
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            tab.title,
+                            fontSize = 10.sp,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (selected) palette.accent else palette.secondary,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+fun IOSTab.icon(): SfSymbol = when (this) {
+    IOSTab.HOME -> Sf.house_fill
+    IOSTab.EXPLORE -> Sf.compass
+    IOSTab.LIBRARY -> Sf.music_note_list
+}
+
+/** Height pages must reserve so scrolled content clears the floating chrome. */
+fun chromeClearance(hasSong: Boolean): androidx.compose.ui.unit.Dp {
+    val tab = Theme.Layout.tabBarHeight + Theme.Layout.bottomMargin + Theme.Layout.extraPadding
+    return if (hasSong) tab + Theme.Layout.miniPlayerHeight + Theme.Layout.barSpacing else tab
+}
+
+@Composable
+fun FloatingChrome(
+    tab: IOSTab,
+    playback: PlaybackUiState,
+    onSelectTab: (IOSTab) -> Unit,
+    onOpenPlayer: () -> Unit,
+    onPrevious: () -> Unit,
+    onToggle: () -> Unit,
+    onNext: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = Theme.Layout.horizontalMargin)
+            .padding(bottom = Theme.Layout.bottomMargin),
+    ) {
+        AnimatedVisibility(
+            visible = playback.song != null,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            Column {
+                MiniPlayerBar(
+                    state = playback,
+                    onOpen = onOpenPlayer,
+                    onPrevious = onPrevious,
+                    onToggle = onToggle,
+                    onNext = onNext,
+                )
+                Spacer(Modifier.height(Theme.Layout.barSpacing))
+            }
+        }
+        GlassTabBar(selection = tab, onSelect = onSelectTab)
+    }
+}
