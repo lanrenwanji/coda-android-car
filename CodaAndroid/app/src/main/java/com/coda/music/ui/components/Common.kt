@@ -50,6 +50,8 @@ fun GlassSurface(
     content: @Composable () -> Unit,
 ) {
     val shape = RoundedCornerShape(corner)
+    val palette = Coda.colors
+    val backdrop = LocalChromeBackdrop.current
     Box(
         modifier = modifier
             .shadow(
@@ -60,7 +62,18 @@ fun GlassSurface(
                 spotColor = Color.Black.copy(alpha = 0.26f),
             )
             .clip(shape)
-            .liquidGlass(tint = color)
+            // 有采样层时，把身后滚动的封面放大 + 模糊贴进来：这才是「玻璃下面有东西在动」。
+            .then(
+                if (backdrop != null) {
+                    Modifier.liquidGlassBackdrop(
+                        backdrop = backdrop,
+                        refract = 0.03f,
+                        blur = 24.dp,
+                        tintAlpha = if (palette.isDark) 0.52f else 0.74f,
+                    )
+                } else Modifier,
+            )
+            .liquidGlass(tint = color, clear = backdrop != null)
             .then(
                 if (border) {
                     Modifier.border(BorderStroke(0.9.dp, glassRimBrush()), shape)

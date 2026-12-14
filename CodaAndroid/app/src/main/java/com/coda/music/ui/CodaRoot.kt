@@ -150,6 +150,8 @@ fun CodaRoot(container: AppContainer) {
         val clearance = chromeClearance(playback.song != null)
         // 弹层做真玻璃要能看到身后的画面：这一层把整页录下来，登录 sheet 再放大 + 模糊画进自己形状里。
         val backdropLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+        // 底栏 / 迷你播放条用的采样层：只录「页面内容」，不含栏本身，否则会自己拍到自己。
+        val contentLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
 
         BackHandler(enabled = state.loginSourceId != null || state.nowPlayingOpen || state.stack.isNotEmpty() || state.tab != IOSTab.HOME) {
             when {
@@ -202,6 +204,10 @@ fun CodaRoot(container: AppContainer) {
             ) {
                 // 内容区限制最大宽度，避免 1920px 上把列表拉成一条线。
                 val contentWidth = if (carMode) Modifier.widthIn(max = windowClass.contentMaxWidth) else Modifier
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.coda.music.ui.components.LocalChromeBackdrop provides
+                        if (carMode) null else contentLayer,
+                ) {
             if (showOnboarding) {
                 OnboardingScreen(
                     onDone = {
@@ -215,6 +221,8 @@ fun CodaRoot(container: AppContainer) {
                     Modifier
                         .then(contentWidth)
                         .fillMaxHeight()
+                        // 录在 padding 之前：采样层和页面左上角对齐，栏里贴出来的画面才不会偏移。
+                        .captureBackdrop(contentLayer)
                         .then(
                             // 车机布局本身已留出播放条高度，这里只给手机悬浮 TabBar 让位，
                             // 否则底部会预留两倍空间、列表在屏幕中间就被截断。
@@ -306,6 +314,7 @@ fun CodaRoot(container: AppContainer) {
                 ToastHost(state = state, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = clearance + 8.dp))
                 // 插件的网页登录窗口（ui.openWebSession），盖在所有页面之上
                 WebSessionHost(scope = container.scope)
+                }
             }
             }
 

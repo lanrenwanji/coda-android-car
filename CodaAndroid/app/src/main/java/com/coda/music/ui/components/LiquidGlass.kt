@@ -113,6 +113,14 @@ fun Modifier.liquidGlass(
  */
 val LocalBackdropLayer = compositionLocalOf<GraphicsLayer?> { null }
 
+/**
+ * 底栏 / 迷你播放条 / 弹层专用的采样层：只录页面内容，不含这些栏本身。
+ *
+ * 单独开一个 local，是为了不让页面里的普通卡片也跟着变成 clear —— 它们身后没东西可折射，
+ * 变成 clear 只会变成一层看不见的白。
+ */
+val LocalChromeBackdrop = compositionLocalOf<GraphicsLayer?> { null }
+
 /** 环形边缘高光：左上最亮、右下回光，代替死板的一圈白边。 */
 @Composable
 fun glassRimBrush(strength: Float = 1f): Brush {
