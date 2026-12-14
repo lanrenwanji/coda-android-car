@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coda.music.AppContainer
 import com.coda.music.ui.components.FloatingChrome
+import com.coda.music.ui.components.captureBackdrop
 import com.coda.music.ui.components.chromeClearance
 import com.coda.music.ui.screens.AboutScreen
 import com.coda.music.ui.screens.AlbumDetailScreen
@@ -147,6 +148,8 @@ fun CodaRoot(container: AppContainer) {
         val onboardingDone by container.library.onboardingDone.collectAsState()
         val showOnboarding = state.onboardingOverride || !onboardingDone
         val clearance = chromeClearance(playback.song != null)
+        // 弹层做真玻璃要能看到身后的画面：这一层把整页录下来，登录 sheet 再放大 + 模糊画进自己形状里。
+        val backdropLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
 
         BackHandler(enabled = state.loginSourceId != null || state.nowPlayingOpen || state.stack.isNotEmpty() || state.tab != IOSTab.HOME) {
             when {
@@ -190,6 +193,11 @@ fun CodaRoot(container: AppContainer) {
                                 .fillMaxWidth()
                                 .fillMaxHeight()
                         },
+                    )
+                    // 只有弹层打开时才录背景：平时不付这份整页离屏的代价。
+                    .then(
+                        if (state.loginSourceId != null) Modifier.captureBackdrop(backdropLayer)
+                        else Modifier,
                     ),
             ) {
                 // 内容区限制最大宽度，避免 1920px 上把列表拉成一条线。
@@ -338,7 +346,12 @@ fun CodaRoot(container: AppContainer) {
 
             // 登录音乐平台：上游是弹在窗口上的 sheet（连侧栏一起压暗），取消即关闭。
             state.loginSourceId?.let { sourceId ->
-                LoginSheet(state = state, sourceId = sourceId, onClose = { state.closeLogin() })
+                LoginSheet(
+                    state = state,
+                    sourceId = sourceId,
+                    backdrop = backdropLayer,
+                    onClose = { state.closeLogin() },
+                )
             }
             }
         }

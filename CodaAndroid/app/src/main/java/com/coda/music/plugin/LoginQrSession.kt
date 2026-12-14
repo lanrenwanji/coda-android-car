@@ -104,7 +104,7 @@ object LoginQrSession {
             return
         } ?: run {
             trace("createQr 无返回 ${source.id}")
-            _state.value = Snapshot(status = "", error = "$source.name 插件没有返回二维码")
+            _state.value = Snapshot(status = "", error = "${source.name} 插件没有返回二维码")
             return
         }
         if (token != round) return
