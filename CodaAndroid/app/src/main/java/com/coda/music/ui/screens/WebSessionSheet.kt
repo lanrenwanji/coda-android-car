@@ -49,6 +49,7 @@ import com.coda.music.plugin.WebSessionRequest
 import com.coda.music.plugin.WebSessionResult
 import com.coda.music.ui.theme.Coda
 import kotlinx.coroutines.launch
+import com.coda.music.ui.components.liquidGlass
 
 /**
  * 插件的 `ui.openWebSession`：一个隔离的 WebView 登录窗口。
@@ -99,7 +100,7 @@ private fun WebSessionWindow(request: WebSessionRequest, scope: kotlinx.coroutin
                 Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(18.dp))
-                    .background(palette.surface),
+                    .liquidGlass(),
             ) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),

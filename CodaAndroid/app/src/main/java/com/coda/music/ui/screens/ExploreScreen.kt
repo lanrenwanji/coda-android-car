@@ -58,6 +58,7 @@ import com.coda.music.ui.components.SectionHeader
 import com.coda.music.ui.components.SongRow
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
+import com.coda.music.ui.components.liquidGlass
 
 private data class ExploreData(
     val loading: Boolean = true,
@@ -320,7 +321,7 @@ fun SearchEntry(text: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .height(44.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(palette.surface)
+            .liquidGlass()
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -436,7 +437,7 @@ private fun MacExplore(
                     .padding(horizontal = 24.dp)
                     .height(44.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(palette.surface)
+                    .liquidGlass()
                     .border(0.5.dp, palette.text.copy(alpha = 0.06f), RoundedCornerShape(10.dp))
                     .clickable {
                         state.searchSeed = null

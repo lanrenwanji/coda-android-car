@@ -65,6 +65,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import com.coda.music.ui.components.liquidGlass
 
 private data class SearchResults(
     val loading: Boolean = false,
@@ -194,7 +195,7 @@ fun SearchScreen(state: CodaState, onBack: () -> Unit) {
                 .padding(horizontal = Theme.Spacing.phonePage)
                 .height(44.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(if (palette.isDark) palette.surfaceElevated else androidx.compose.ui.graphics.Color(0xFFEFEFF0))
+                .liquidGlass(strength = 0.95f)
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -339,7 +340,7 @@ private fun PlatformSegments(
             .fillMaxWidth()
             .padding(horizontal = Theme.Spacing.phonePage)
             .clip(RoundedCornerShape(50))
-            .background(if (palette.isDark) palette.surfaceElevated else androidx.compose.ui.graphics.Color(0xFFEFEFF0))
+            .liquidGlass(strength = 0.95f)
             .padding(3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -361,7 +362,7 @@ private fun androidx.compose.foundation.layout.RowScope.SegmentItem(
         Modifier
             .weight(1f)
             .clip(RoundedCornerShape(50))
-            .background(if (selected) palette.surface else androidx.compose.ui.graphics.Color.Transparent)
+            .then(if (selected) Modifier.liquidGlass() else Modifier)
             .clickable(onClick = onClick)
             .padding(vertical = 7.dp),
         contentAlignment = Alignment.Center,

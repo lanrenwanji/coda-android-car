@@ -3,6 +3,7 @@ import com.coda.music.ui.icons.SfSymbol
 import com.coda.music.ui.icons.Sf
 import com.coda.music.ui.icons.Icon
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,15 +49,21 @@ fun GlassSurface(
     border: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val palette = Coda.colors
+    val shape = RoundedCornerShape(corner)
     Box(
         modifier = modifier
-            .shadow(18.dp, RoundedCornerShape(corner), clip = false, ambientColor = Color.Black.copy(alpha = 0.18f))
-            .clip(RoundedCornerShape(corner))
-            .background(color ?: palette.glass)
+            .shadow(
+                elevation = 20.dp,
+                shape = shape,
+                clip = false,
+                ambientColor = Color.Black.copy(alpha = 0.20f),
+                spotColor = Color.Black.copy(alpha = 0.26f),
+            )
+            .clip(shape)
+            .liquidGlass(tint = color)
             .then(
                 if (border) {
-                    Modifier.border(0.8.dp, palette.glassBorder, RoundedCornerShape(corner))
+                    Modifier.border(BorderStroke(0.9.dp, glassRimBrush()), shape)
                 } else Modifier
             ),
     ) {
@@ -186,8 +193,14 @@ fun Chip(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(50))
-            .background(if (selected) palette.accent else palette.surface)
-            .then(if (selected) Modifier else Modifier.border(0.7.dp, palette.separator, RoundedCornerShape(50)))
+            .then(
+                if (selected) Modifier.background(palette.accent)
+                else Modifier.liquidGlass(strength = 0.92f)
+            )
+            .then(
+                if (selected) Modifier
+                else Modifier.border(BorderStroke(0.8.dp, glassRimBrush()), RoundedCornerShape(50))
+            )
             .clickable(enabled = onClick != null) { onClick?.invoke() }
             .padding(horizontal = 14.dp, vertical = 7.dp),
     ) {

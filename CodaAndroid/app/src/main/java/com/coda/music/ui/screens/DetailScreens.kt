@@ -61,6 +61,7 @@ import com.coda.music.ui.components.formatDuration
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
 import kotlinx.coroutines.launch
+import com.coda.music.ui.components.liquidGlass
 
 @Composable
 fun DetailTopBar(title: String, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
@@ -112,7 +113,7 @@ private fun MacBackBar(
             Modifier
                 .size(34.dp)
                 .clip(CircleShape)
-                .background(palette.surface)
+                .liquidGlass()
                 .clickable(onClick = onBack),
             contentAlignment = Alignment.Center,
         ) {
@@ -125,7 +126,7 @@ private fun MacBackBar(
                     .weight(1f)
                     .height(34.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(palette.surface)
+                    .liquidGlass()
                     .clickable { onSearch?.invoke() }
                     .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -172,7 +173,7 @@ private fun MacRoundButton(
         Modifier
             .size(38.dp)
             .clip(CircleShape)
-            .background(palette.surface)
+            .liquidGlass()
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -271,7 +272,7 @@ private fun DetailHero(
                 Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(palette.surface)
+                    .liquidGlass()
                     .clickable(onClick = onShuffle),
                 contentAlignment = Alignment.Center,
             ) {
@@ -282,7 +283,7 @@ private fun DetailHero(
                 Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(palette.surface)
+                    .liquidGlass()
                     .clickable(onClick = onLike),
                 contentAlignment = Alignment.Center,
             ) {

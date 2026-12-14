@@ -145,7 +145,9 @@ fun Icon(
                 style = TextStyle(
                     fontFamily = CodaIconFont,
                     fontSize = fontSize,
-                    lineHeight = fontSize,
+                    // 行高给到 1.15 倍：SF 字形本身比字号高，行高卡死在 fontSize 时
+                    // 字形会向上溢出、视觉上偏高一截（底栏图标看着"没居中"就是这个原因）。
+                    lineHeight = fontSize * 1.15f,
                     letterSpacing = 0.sp,
                     platformStyle = PlatformTextStyle(includeFontPadding = false),
                 ),

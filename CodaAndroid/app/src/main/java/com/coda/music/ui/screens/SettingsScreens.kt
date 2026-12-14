@@ -60,6 +60,8 @@ import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
 import kotlinx.coroutines.launch
 import java.io.File
+import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.glassContainerColor
 
 /** 界面缩放档位：缩放倍数 → 按钮文案。上限 1.3，再大车机侧栏就挤到不好点了。 */
 private val UiScaleOptions = listOf(
@@ -322,7 +324,7 @@ private fun QualityDialog(current: String, onPick: (String) -> Unit, onDismiss: 
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("完成") } },
-        containerColor = palette.surface,
+        containerColor = glassContainerColor(),
     )
 }
 
@@ -345,7 +347,7 @@ private fun SettingsRow(spec: SettingsRowSpec) {
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(palette.surface)
+            .liquidGlass()
             .clickable(onClick = spec.onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -383,7 +385,7 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChang
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(palette.surface)
+            .liquidGlass()
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -421,7 +423,7 @@ private fun PluginUpdateRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(palette.surface)
+            .liquidGlass()
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -603,7 +605,7 @@ private fun AddSourceCard(
     Column(
         modifier
             .clip(RoundedCornerShape(Theme.Radius.panel))
-            .background(palette.surface)
+            .liquidGlass()
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
@@ -635,7 +637,7 @@ private fun PluginRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(palette.surface)
+            .liquidGlass()
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -683,7 +685,7 @@ private fun PluginActionRow(icon: SfSymbol, title: String, onClick: () -> Unit) 
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(palette.surface)
+            .liquidGlass()
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -715,7 +717,7 @@ private fun UrlInstallDialog(onDismiss: () -> Unit, onInstall: (String, String?)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
-        containerColor = palette.surface,
+        containerColor = glassContainerColor(),
     )
 }
 
@@ -876,7 +878,7 @@ fun PluginDetailScreen(state: CodaState, pluginId: String, onBack: () -> Unit) {
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(palette.surface)
+                    .liquidGlass()
                     .padding(12.dp)
                     .heightIn(min = 60.dp, max = 220.dp),
             ) {
@@ -909,7 +911,7 @@ fun PluginDetailScreen(state: CodaState, pluginId: String, onBack: () -> Unit) {
                 }) { Text("卸载", color = palette.accent) }
             },
             dismissButton = { TextButton(onClick = { confirmUninstall = false }) { Text("取消") } },
-            containerColor = palette.surface,
+            containerColor = glassContainerColor(),
         )
     }
 }

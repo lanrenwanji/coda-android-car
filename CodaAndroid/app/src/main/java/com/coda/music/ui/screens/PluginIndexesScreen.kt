@@ -45,6 +45,8 @@ import com.coda.music.ui.icons.Icon
 import com.coda.music.ui.icons.Sf
 import com.coda.music.ui.theme.Coda
 import kotlinx.coroutines.launch
+import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.glassContainerColor
 
 /**
  * 上游 `PluginIndexesView`（PluginsView.swift 660–751）：
@@ -215,7 +217,7 @@ private fun IndexEntryRow(
             .fillMaxWidth()
             .padding(vertical = 3.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(palette.surface)
+            .liquidGlass()
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -261,7 +263,7 @@ private fun AddIndexRow(onClick: () -> Unit) {
             .fillMaxWidth()
             .padding(top = 6.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(palette.surface)
+            .liquidGlass()
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -313,6 +315,6 @@ private fun AddIndexDialog(onDismiss: () -> Unit, onAdd: (String, (String) -> Un
             }) { Text("添加") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
-        containerColor = palette.surface,
+        containerColor = glassContainerColor(),
     )
 }

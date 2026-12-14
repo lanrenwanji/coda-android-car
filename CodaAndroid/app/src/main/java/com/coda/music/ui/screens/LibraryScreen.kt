@@ -50,6 +50,7 @@ import com.coda.music.ui.components.SectionHeader
 import com.coda.music.ui.components.SongRow
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
+import com.coda.music.ui.components.liquidGlass
 
 @Composable
 fun LibraryScreen(state: CodaState, contentPadding: PaddingValues, onOpenSettings: () -> Unit) {
@@ -109,7 +110,7 @@ fun LibraryScreen(state: CodaState, contentPadding: PaddingValues, onOpenSetting
                     Modifier
                         .size(36.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(palette.surface)
+                        .liquidGlass()
                         .clickable(onClick = onOpenSettings),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -187,7 +188,7 @@ fun LibraryScreen(state: CodaState, contentPadding: PaddingValues, onOpenSetting
                     Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(Theme.Radius.panel))
-                        .background(palette.surface)
+                        .liquidGlass()
                         .clickable { showCreate = true }
                         .padding(18.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -308,7 +309,7 @@ fun LibraryScreen(state: CodaState, contentPadding: PaddingValues, onOpenSetting
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(Theme.Radius.panel))
-                    .background(palette.surface)
+                    .liquidGlass()
                     .clickable { state.push(Screen.ListeningReport) }
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -367,7 +368,7 @@ private fun QuickTile(
     Row(
         modifier
             .clip(RoundedCornerShape(Theme.Radius.panel))
-            .background(palette.surface)
+            .liquidGlass()
             .clickable(onClick = onClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -402,7 +403,7 @@ private fun AccountCard(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Theme.Radius.panel))
-            .background(palette.surface)
+            .liquidGlass()
             .clickable {
                 if (account == null) {
                     platforms.firstOrNull()?.let { onLogin(it.first) } ?: onOpenSettings()

@@ -59,6 +59,7 @@ import com.coda.music.ui.components.formatDuration
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
 import kotlinx.coroutines.async
+import com.coda.music.ui.components.liquidGlass
 
 private data class HomeData(
     val loading: Boolean = true,
@@ -212,7 +213,7 @@ fun HomeScreen(
                         Row(
                             Modifier
                                 .clip(CircleShape)
-                                .background(palette.surface)
+                                .liquidGlass()
                                 .clickable(onClick = onOpenPlugins)
                                 .padding(horizontal = 12.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -310,7 +311,7 @@ fun HomeScreen(
                         Row(
                             Modifier
                                 .clip(RoundedCornerShape(Theme.Radius.panel))
-                                .background(palette.surface)
+                                .liquidGlass()
                                 .clickable {
                                     state.push(Screen.SceneFeed(scene.title, scene.mode, scene.sceneId))
                                 }
@@ -580,6 +581,39 @@ private fun MacHome(
                 )
             }
             return@LazyColumn
+        }
+
+        // 大屏（iPad / mac / 车机）也有页面标题，和 iPhone 版保持同一套阅读顺序。
+        item(key = "mac-header") {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "推荐",
+                        fontSize = 30.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.text,
+                    )
+                    Text(
+                        text = platform.name,
+                        fontSize = 12.sp,
+                        color = palette.secondary,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+                Box(
+                    Modifier
+                        .size(34.dp)
+                        .clip(RoundedCornerShape(50))
+                        .liquidGlass()
+                        .clickable { onRefresh() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Sf.arrow_clockwise, "刷新", tint = palette.accent, modifier = Modifier.size(16.dp))
+                }
+            }
         }
 
         if (data.loading) {

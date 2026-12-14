@@ -43,6 +43,7 @@ import com.coda.music.plugin.LoginQrSession
 import com.coda.music.plugin.PlatformSource
 import com.coda.music.ui.CodaState
 import com.coda.music.ui.theme.Coda
+import com.coda.music.ui.components.liquidGlass
 
 /**
  * 登录音乐平台 —— 与上游 Coda `MusicAccountsSection` 的登录 sheet 一一对应：
@@ -129,7 +130,7 @@ fun LoginSheet(state: CodaState, sourceId: String, onClose: () -> Unit) {
                     .width(sheetWidth)
                     .shadow(24.dp, RoundedCornerShape(18.dp))
                     .clip(RoundedCornerShape(18.dp))
-                    .background(palette.surface)
+                    .liquidGlass()
                     .padding(vertical = if (compact) 14.dp else 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(gap),
@@ -280,7 +281,7 @@ private fun SegmentedChannels(channels: List<AuthChannel>, chosen: String?, onSe
                 Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(7.dp))
-                    .background(if (active) palette.surface else Color.Transparent)
+                    .then(if (active) Modifier.liquidGlass() else Modifier)
                     .clickable { onSelect(item.id) }
                     .padding(vertical = 5.dp),
                 contentAlignment = Alignment.Center,

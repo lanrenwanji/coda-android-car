@@ -53,6 +53,8 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.glassContainerColor
 
 /**
  * 设置 → 自定义源管理。
@@ -226,7 +228,7 @@ fun CustomSourcesScreen(state: CodaState, onBack: () -> Unit) {
                 }) { Text("导入") }
             },
             dismissButton = { TextButton(onClick = { showLinkPrompt = false }) { Text("取消") } },
-            containerColor = palette.surface,
+            containerColor = glassContainerColor(),
         )
     }
 
@@ -236,7 +238,7 @@ fun CustomSourcesScreen(state: CodaState, onBack: () -> Unit) {
             title = { Text("导入失败") },
             text = { Text(message, fontSize = 13.sp) },
             confirmButton = { TextButton(onClick = { importError = null }) { Text("好") } },
-            containerColor = palette.surface,
+            containerColor = glassContainerColor(),
         )
     }
 
@@ -272,7 +274,7 @@ fun CustomSourcesScreen(state: CodaState, onBack: () -> Unit) {
                 }
             },
             confirmButton = { TextButton(onClick = { menuFor = null }) { Text("关闭") } },
-            containerColor = palette.surface,
+            containerColor = glassContainerColor(),
         )
     }
 
@@ -288,7 +290,7 @@ fun CustomSourcesScreen(state: CodaState, onBack: () -> Unit) {
                 }) { Text("删除", color = palette.accent) }
             },
             dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("取消") } },
-            containerColor = palette.surface,
+            containerColor = glassContainerColor(),
         )
     }
 }
@@ -313,7 +315,7 @@ private fun SourceRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(palette.surface)
+            .liquidGlass()
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -416,7 +418,7 @@ private fun ActionRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(palette.surface)
+            .liquidGlass()
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

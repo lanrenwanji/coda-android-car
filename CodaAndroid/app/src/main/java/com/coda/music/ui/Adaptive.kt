@@ -21,7 +21,8 @@ fun resolveWindowClass(width: Dp, height: Dp): WindowClass {
     val h = height.value
     return when {
         // 车机横屏（1280×720 / 1920×720）、mac 窗口、平板横屏（1024×768 以上）
-        w >= 1000f -> WindowClass.Desktop
+        // 高度也要够：手机横屏（1280×456dp）不能被当成车机。
+        w >= 1000f && h >= 540f -> WindowClass.Desktop
         // 平板竖屏（768×1024、800×1280、折叠屏展开）
         w >= 600f && h >= 600f -> WindowClass.Tablet
         // 手机竖屏、手机横屏、窄分屏：都走 iPhone 版

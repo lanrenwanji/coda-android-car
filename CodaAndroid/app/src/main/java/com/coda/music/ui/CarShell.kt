@@ -52,6 +52,8 @@ import com.coda.music.ui.components.CoverImage
 import com.coda.music.ui.components.PlatformMark
 import com.coda.music.ui.components.formatDuration
 import com.coda.music.ui.theme.Coda
+import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.glassRimBrush
 
 /**
  * 车机外壳。版式按 macOS 版源码还原：
@@ -252,7 +254,7 @@ fun CarSidebar(state: CodaState, width: androidx.compose.ui.unit.Dp = SidebarWid
                 .width(268.dp)
                 .shadow(18.dp, RoundedCornerShape(12.dp))
                 .clip(RoundedCornerShape(12.dp))
-                .background(palette.surfaceElevated),
+                .liquidGlass(strength = 1.1f),
         ) {
             platforms.forEach { source ->
                 SwitcherRow(
@@ -329,21 +331,21 @@ fun CarPlayerBar(
     val fraction = dragging
         ?: if (duration > 0) (playback.positionMs.toFloat() / duration).coerceIn(0f, 1f) else 0f
 
+    val barShape = RoundedCornerShape(if (compact) 22.dp else 26.dp)
     Row(
         modifier
             .fillMaxWidth()
             .height(if (compact) 58.dp else BarHeight)
-            .clip(RoundedCornerShape(if (compact) 22.dp else 26.dp))
-            .background(
-                Brush.verticalGradient(
-                    listOf(palette.surface.copy(alpha = 0.98f), palette.surface.copy(alpha = 0.94f)),
-                ),
+            .shadow(
+                elevation = 22.dp,
+                shape = barShape,
+                clip = false,
+                ambientColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.22f),
+                spotColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.28f),
             )
-            .border(
-                0.5.dp,
-                palette.text.copy(alpha = 0.06f),
-                RoundedCornerShape(if (compact) 22.dp else 26.dp),
-            )
+            .clip(barShape)
+            .liquidGlass(strength = 1.05f)
+            .border(0.9.dp, glassRimBrush(), barShape)
             .padding(horizontal = if (compact) 12.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

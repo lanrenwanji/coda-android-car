@@ -60,7 +60,7 @@ object Theme {
         val miniPlayerHeight = 52.dp
         val miniPlayerArtwork = 40.dp
         val horizontalMargin = 12.dp
-        val barSpacing = 8.dp
+        val barSpacing = 10.dp
         val bottomMargin = 6.dp
         val extraPadding = 12.dp
         val controlHeight = 44.dp

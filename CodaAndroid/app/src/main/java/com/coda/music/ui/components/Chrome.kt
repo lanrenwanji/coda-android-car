@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -54,11 +56,12 @@ fun MiniPlayerBar(
         modifier = modifier
             .fillMaxWidth()
             .height(Theme.Layout.miniPlayerHeight),
-        corner = 18.dp,
+        corner = Theme.Layout.miniPlayerHeight / 2,
     ) {
         Row(
-            modifier = Modifier
+            Modifier
                 .fillMaxWidth()
+                .fillMaxHeight()
                 .clickable(onClick = onOpen)
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -133,10 +136,15 @@ fun GlassTabBar(
         modifier = modifier
             .fillMaxWidth()
             .height(Theme.Layout.tabBarHeight),
-        corner = 30.dp,
+        corner = Theme.Layout.tabBarHeight / 2,
     ) {
+        // 左右留 12dp：选中胶囊的高亮块必须完全落在玻璃条的圆角内，
+        // 否则胶囊左/右端会被整条圆角切掉一角（就是手机版底栏看着"歪"的原因）。
         Row(
-            Modifier.fillMaxWidth(),
+            Modifier
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IOSTab.entries.forEach { tab ->
@@ -144,14 +152,19 @@ fun GlassTabBar(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(horizontal = 6.dp)
-                        .height(52.dp)
-                        .clip(RoundedCornerShape(26.dp))
+                        .padding(horizontal = 4.dp)
+                        .height(46.dp)
+                        .clip(RoundedCornerShape(23.dp))
                         .background(if (selected) palette.accentSoft else Color.Transparent)
                         .clickable { onSelect(tab) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    // 图标字形本身带上下留白，直接把内容盒居中会让图标与文字整体偏上，
+                    // 这里补 1.5dp 让视觉重心落在胶囊正中。
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.offset(y = 1.5.dp),
+                    ) {
                         Icon(
                             symbol = tab.icon(),
                             contentDescription = tab.title,
@@ -198,8 +211,8 @@ fun FloatingChrome(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = Theme.Layout.horizontalMargin)
-            .padding(bottom = Theme.Layout.bottomMargin),
+            .padding(horizontal = Theme.Layout.horizontalMargin + 4.dp)
+            .padding(bottom = Theme.Layout.bottomMargin + 4.dp),
     ) {
         AnimatedVisibility(
             visible = playback.song != null,

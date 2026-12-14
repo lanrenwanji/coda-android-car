@@ -61,6 +61,7 @@ import com.coda.music.ui.components.CoverImage
 import com.coda.music.ui.components.formatCount
 import com.coda.music.ui.theme.Coda
 import kotlinx.coroutines.launch
+import com.coda.music.ui.components.glassContainerColor
 
 private val sheetShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
 
@@ -76,7 +77,7 @@ fun SongMenuSheet(state: CodaState, song: Song, onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = palette.surface,
+        containerColor = glassContainerColor(),
         shape = sheetShape,
         dragHandle = { SheetHandle() },
     ) {
@@ -229,7 +230,7 @@ fun PlaylistPickerSheet(state: CodaState, song: Song, onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = palette.surface,
+        containerColor = glassContainerColor(),
         shape = sheetShape,
         dragHandle = { SheetHandle() },
     ) {
@@ -342,7 +343,7 @@ fun PlaylistPickerSheet(state: CodaState, song: Song, onDismiss: () -> Unit) {
             dismissButton = {
                 TextButton(onClick = { creating = false }) { Text("取消") }
             },
-            containerColor = palette.surface,
+            containerColor = glassContainerColor(),
         )
     }
 }
@@ -355,7 +356,7 @@ fun QueueSheet(state: CodaState, playback: PlaybackUiState, onDismiss: () -> Uni
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = palette.surface,
+        containerColor = glassContainerColor(),
         shape = sheetShape,
         dragHandle = { SheetHandle() },
     ) {
@@ -504,7 +505,7 @@ fun CommentsSheet(state: CodaState, song: Song, onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = palette.surface,
+        containerColor = glassContainerColor(),
         shape = sheetShape,
         dragHandle = { SheetHandle() },
     ) {
