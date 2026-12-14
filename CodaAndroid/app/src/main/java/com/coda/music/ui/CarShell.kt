@@ -66,7 +66,7 @@ private val RowHeight = 34.dp
 private val BarHeight = 64.dp
 
 @Composable
-fun CarSidebar(state: CodaState) {
+fun CarSidebar(state: CodaState, width: androidx.compose.ui.unit.Dp = SidebarWidth) {
     val palette = Coda.colors
     val sources by state.container.plugins.sources.collectAsState()
     val platforms = remember(sources) { sources.filter { it.isPlatform } }
@@ -82,7 +82,7 @@ fun CarSidebar(state: CodaState) {
         platformPlaylists = runCatching { source.userPlaylists() }.getOrDefault(emptyList())
     }
 
-    Box(Modifier.width(SidebarWidth).fillMaxHeight()) {
+    Box(Modifier.width(width).fillMaxHeight()) {
     Column(
         Modifier
             .fillMaxSize()
@@ -319,6 +319,7 @@ fun CarPlayerBar(
     state: CodaState,
     playback: PlaybackUiState,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     val palette = Coda.colors
     val song = playback.song
@@ -331,20 +332,24 @@ fun CarPlayerBar(
     Row(
         modifier
             .fillMaxWidth()
-            .height(BarHeight)
-            .clip(RoundedCornerShape(26.dp))
+            .height(if (compact) 58.dp else BarHeight)
+            .clip(RoundedCornerShape(if (compact) 22.dp else 26.dp))
             .background(
                 Brush.verticalGradient(
                     listOf(palette.surface.copy(alpha = 0.98f), palette.surface.copy(alpha = 0.94f)),
                 ),
             )
-            .border(0.5.dp, palette.text.copy(alpha = 0.06f), RoundedCornerShape(26.dp))
-            .padding(horizontal = 16.dp),
+            .border(
+                0.5.dp,
+                palette.text.copy(alpha = 0.06f),
+                RoundedCornerShape(if (compact) 22.dp else 26.dp),
+            )
+            .padding(horizontal = if (compact) 12.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
             Modifier
-                .width(180.dp)
+                .then(if (compact) Modifier.weight(1f) else Modifier.width(180.dp))
                 .clip(RoundedCornerShape(8.dp))
                 .clickable { if (song != null) state.nowPlayingOpen = true }
                 .padding(horizontal = 2.dp, vertical = 6.dp),
@@ -352,7 +357,7 @@ fun CarPlayerBar(
         ) {
             CoverImage(
                 url = song?.coverUrl,
-                modifier = Modifier.size(40.dp),
+                modifier = Modifier.size(if (compact) 34.dp else 40.dp),
                 corner = 7.dp,
                 placeholderSeed = song?.title ?: "Coda",
             )
@@ -381,6 +386,7 @@ fun CarPlayerBar(
             }
         }
 
+        if (!compact) {
         Spacer(Modifier.width(16.dp))
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
         Column(
@@ -447,6 +453,7 @@ fun CarPlayerBar(
             }
         }
         }
+        }
 
         Spacer(Modifier.width(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -473,6 +480,7 @@ fun CarPlayerBar(
             ) { state.container.player.togglePlayPause() }
         }
         BarIcon(Sf.forward_fill, "下一首", size = 24.dp) { state.container.player.next() }
+        if (!compact) {
         BarIcon(volumeSymbol(state.container.player.player.volume), "音量", size = 19.dp) {
             state.container.player.setVolume(
                 if (state.container.player.player.volume > 0.01f) 0f else 1f,
@@ -484,6 +492,7 @@ fun CarPlayerBar(
         BarIcon(Sf.quote_bubble, "歌词", size = 19.dp) {
             state.showLyrics = !state.showLyrics
             if (song != null) state.nowPlayingOpen = true
+        }
         }
         BarIcon(Sf.list_bullet, "播放列表", size = 19.dp) { state.showQueue = true }
         BarIcon(Sf.ellipsis, "更多", size = 22.dp) { song?.let { state.songMenu = it } }

@@ -147,8 +147,8 @@ fun HomeScreen(
         )
     }
 
-    // 车机/宽屏走 mac 版式：分组标题 + 6 列雷达卡 + 3 列歌曲行
-    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 900
+    // 侧栏版式（iPad / mac / 车机）走 mac 首页；手机竖屏走 iPhone 首页。
+    val wide = com.coda.music.ui.LocalWindowClass.current != com.coda.music.ui.WindowClass.Phone
     if (wide) {
         MacHome(
             state = state,
@@ -522,15 +522,16 @@ private fun MacCardRow(
     columns: Int,
     row: Int,
     modifier: Modifier = Modifier,
+    cardWidth: androidx.compose.ui.unit.Dp = 178.dp,
     content: @Composable (Int) -> Unit,
 ) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         repeat(columns) { column ->
             val index = row * columns + column
             if (index < count) {
-                Box(Modifier.width(178.dp)) { content(index) }
+                Box(Modifier.width(cardWidth)) { content(index) }
             } else {
-                Spacer(Modifier.width(178.dp))
+                Spacer(Modifier.width(cardWidth))
             }
         }
     }
@@ -555,7 +556,9 @@ private fun MacHome(
     val mark = platform?.name
 
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-    val columns = 5
+    // 卡片按可用宽度自动定列数：车机 5 列，iPad 横屏/分屏 3 列，窄窗 2 列。
+    val columns = (((maxWidth.value - 48f + 16f) / (168f + 16f)).toInt()).coerceIn(2, 6)
+    val cardWidth = (maxWidth - 48.dp - (16.dp * (columns - 1))) / columns.toFloat()
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -622,7 +625,7 @@ private fun MacHome(
         val featuredCount = minOf(data.collections.size, 10)
         if (featuredCount > 0) {
             items((featuredCount + columns - 1) / columns) { row ->
-                MacCardRow(featuredCount, columns, row, Modifier.padding(horizontal = 24.dp)) { index ->
+                MacCardRow(featuredCount, columns, row, Modifier.padding(horizontal = 24.dp), cardWidth = cardWidth) { index ->
                     val playlist = data.collections[index]
                     com.coda.music.ui.components.MacOverlayCard(
                         title = playlist.title,
@@ -651,7 +654,7 @@ private fun MacHome(
                     count = (listCount + columns - 1) / columns,
                     key = { "mac-block-grid-${block.slot}-$it" },
                 ) { row ->
-                    MacCardRow(listCount, columns, row, Modifier.padding(horizontal = 24.dp)) { index ->
+                    MacCardRow(listCount, columns, row, Modifier.padding(horizontal = 24.dp), cardWidth = cardWidth) { index ->
                         val playlist = lists[index]
                         com.coda.music.ui.components.MacOverlayCard(
                             title = playlist.title,
@@ -684,7 +687,7 @@ private fun MacHome(
             }
             val chartCount = minOf(data.toplists.size, 12)
             items((chartCount + columns - 1) / columns, key = { "chart-row-$it" }) { row ->
-                MacCardRow(chartCount, columns, row, Modifier.padding(horizontal = 24.dp)) { index ->
+                MacCardRow(chartCount, columns, row, Modifier.padding(horizontal = 24.dp), cardWidth = cardWidth) { index ->
                     val chart = data.toplists[index]
                     com.coda.music.ui.components.MacOverlayCard(
                         title = chart.title,

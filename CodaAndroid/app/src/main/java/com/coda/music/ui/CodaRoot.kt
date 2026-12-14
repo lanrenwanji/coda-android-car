@@ -164,22 +164,36 @@ fun CodaRoot(container: AppContainer) {
                 .systemBarsPadding(),
             contentAlignment = Alignment.Center,
         ) {
-            // 车机/宽屏：左侧导航 + 底部悬浮播放条；窄屏：iOS 手机布局居中。
-            val carMode = maxWidth >= 900.dp
+            // 三套版式：iPhone（底部 TabBar）/ iPad（侧栏 264）/ mac·车机（侧栏 332）。
+            val windowClass = resolveWindowClass(maxWidth, maxHeight)
+            val carMode = windowClass.sidebar
+            val sidebarWidth = windowClass.sidebarWidth
+            androidx.compose.runtime.CompositionLocalProvider(
+                LocalWindowClass provides windowClass,
+            ) {
             Box(
                 Modifier
                     .then(
                         if (carMode) {
                             Modifier
                                 .fillMaxSize()
-                                .padding(start = 356.dp, top = 8.dp, end = 24.dp, bottom = 82.dp)
+                                .padding(
+                                    start = sidebarWidth + 24.dp,
+                                    top = 8.dp,
+                                    end = 24.dp,
+                                    bottom = if (windowClass == WindowClass.Tablet) 78.dp else 82.dp,
+                                )
                         } else {
-                            Modifier.widthIn(max = 560.dp).fillMaxWidth().fillMaxHeight()
+                            // 手机竖屏居中 560；手机横屏放宽到 680，避免两边空太多。
+                            Modifier
+                                .widthIn(max = if (maxWidth > maxHeight) 680.dp else 560.dp)
+                                .fillMaxWidth()
+                                .fillMaxHeight()
                         },
                     ),
             ) {
-                // 车机内容区限制最大宽度，避免 1920px 上把列表拉成一条线。
-                val contentWidth = if (carMode) Modifier.widthIn(max = 1500.dp) else Modifier
+                // 内容区限制最大宽度，避免 1920px 上把列表拉成一条线。
+                val contentWidth = if (carMode) Modifier.widthIn(max = windowClass.contentMaxWidth) else Modifier
             if (showOnboarding) {
                 OnboardingScreen(
                     onDone = {
@@ -289,11 +303,12 @@ fun CodaRoot(container: AppContainer) {
 
             if (carMode && !showOnboarding && !state.nowPlayingOpen) {
                 Box(Modifier.align(Alignment.CenterStart).fillMaxHeight()) {
-                    CarSidebar(state)
+                    CarSidebar(state, width = sidebarWidth)
                 }
                 CarPlayerBar(
                     state = state,
                     playback = playback,
+                    compact = windowClass == WindowClass.Tablet,
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
@@ -324,6 +339,7 @@ fun CodaRoot(container: AppContainer) {
             // 登录音乐平台：上游是弹在窗口上的 sheet（连侧栏一起压暗），取消即关闭。
             state.loginSourceId?.let { sourceId ->
                 LoginSheet(state = state, sourceId = sourceId, onClose = { state.closeLogin() })
+            }
             }
         }
         }
@@ -387,10 +403,15 @@ private fun OnboardingScreen(onDone: () -> Unit) {
     var index by remember { mutableStateOf(0) }
     val page = onboardingPages[index]
 
+    // 车机/mac 上千像素宽：引导页收在 520 的竖条里，别让文字横着铺满整块屏。
+    Box(
+        Modifier.fillMaxSize().background(palette.background),
+        contentAlignment = Alignment.Center,
+    ) {
     Column(
         Modifier
-            .fillMaxSize()
-            .background(palette.background)
+            .widthIn(max = 520.dp)
+            .fillMaxHeight()
             .padding(horizontal = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -469,5 +490,6 @@ private fun OnboardingScreen(onDone: () -> Unit) {
             )
         }
         Spacer(Modifier.height(28.dp))
+    }
     }
 }

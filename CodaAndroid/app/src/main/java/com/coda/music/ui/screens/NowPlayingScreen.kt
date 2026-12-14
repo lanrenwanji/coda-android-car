@@ -87,7 +87,8 @@ fun NowPlayingScreen(
         FlowingBackdrop(coverUrl = song.coverUrl)
 
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = maxWidth >= 700.dp
+        // mac / 车机宽窗才左右分栏；手机竖屏、平板竖屏、手机横屏都用 iPhone 的上下叠放。
+        val wide = maxWidth >= 900.dp
         Column(
             Modifier
                 .fillMaxSize()

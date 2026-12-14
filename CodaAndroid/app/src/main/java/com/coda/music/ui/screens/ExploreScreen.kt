@@ -103,8 +103,8 @@ fun ExploreScreen(state: CodaState, contentPadding: PaddingValues, onOpenSetting
         )
     }
 
-    // 车机宽屏：按 mac 探索页布局（灰色搜索框 +「全部 ›」卡片网格 + 各分区网格）
-    if (LocalConfiguration.current.screenWidthDp >= 900) {
+    // 侧栏版式（iPad / mac / 车机）按 mac 探索页布局；手机竖屏走 iPhone 布局。
+    if (com.coda.music.ui.LocalWindowClass.current != com.coda.music.ui.WindowClass.Phone) {
         MacExplore(state = state, platform = platform, data = data, history = history, contentPadding = contentPadding)
         return
     }

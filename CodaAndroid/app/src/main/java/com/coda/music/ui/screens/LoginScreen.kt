@@ -123,9 +123,10 @@ fun LoginSheet(state: CodaState, sourceId: String, onClose: () -> Unit) {
             val gap: Dp = if (compact) 10.dp else 18.dp
             val qrSize = (maxHeight - (if (compact) 360.dp else 400.dp)).coerceIn(120.dp, 208.dp)
 
+            val sheetWidth = (maxWidth - 24.dp).coerceAtMost(340.dp)
             Column(
                 Modifier
-                    .width(340.dp)
+                    .width(sheetWidth)
                     .shadow(24.dp, RoundedCornerShape(18.dp))
                     .clip(RoundedCornerShape(18.dp))
                     .background(palette.surface)
