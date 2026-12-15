@@ -29,10 +29,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -61,6 +59,7 @@ import com.coda.music.ui.components.CoverImage
 import com.coda.music.ui.components.formatCount
 import com.coda.music.ui.theme.Coda
 import kotlinx.coroutines.launch
+import com.coda.music.ui.components.GlassSheet
 import com.coda.music.ui.components.glassContainerColor
 
 private val sheetShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
@@ -72,15 +71,8 @@ fun SongMenuSheet(state: CodaState, song: Song, onDismiss: () -> Unit) {
     val library = state.container.library
     val liked = library.isLiked(song)
     val downloaded = library.downloadOf(song) != null
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = glassContainerColor(),
-        shape = sheetShape,
-        dragHandle = { SheetHandle() },
-    ) {
+    GlassSheet(onDismiss = onDismiss) {
         Column(Modifier.navigationBarsPadding()) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
@@ -185,19 +177,6 @@ fun SongMenuSheet(state: CodaState, song: Song, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun SheetHandle() {
-    Box(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier
-                .width(36.dp)
-                .height(4.dp)
-                .clip(CircleShape)
-                .background(Coda.colors.tertiary.copy(alpha = 0.5f)),
-        )
-    }
-}
-
-@Composable
 private fun MenuAction(
     icon: SfSymbol,
     title: String,
@@ -223,17 +202,10 @@ fun PlaylistPickerSheet(state: CodaState, song: Song, onDismiss: () -> Unit) {
     val palette = Coda.colors
     val library = state.container.library
     val playlists by library.playlists.collectAsState()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var creating by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = glassContainerColor(),
-        shape = sheetShape,
-        dragHandle = { SheetHandle() },
-    ) {
+    GlassSheet(onDismiss = onDismiss) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
             Text(
                 "加入歌单",
@@ -352,14 +324,7 @@ fun PlaylistPickerSheet(state: CodaState, song: Song, onDismiss: () -> Unit) {
 @Composable
 fun QueueSheet(state: CodaState, playback: PlaybackUiState, onDismiss: () -> Unit) {
     val palette = Coda.colors
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = glassContainerColor(),
-        shape = sheetShape,
-        dragHandle = { SheetHandle() },
-    ) {
+    GlassSheet(onDismiss = onDismiss) {
         Column(Modifier.navigationBarsPadding()) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
@@ -480,7 +445,6 @@ fun QueueSheet(state: CodaState, playback: PlaybackUiState, onDismiss: () -> Uni
 fun CommentsSheet(state: CodaState, song: Song, onDismiss: () -> Unit) {
     val palette = Coda.colors
     val source = state.container.plugins.source(song.sourceId) ?: state.platform()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var comments by remember { mutableStateOf<List<SongComment>>(emptyList()) }
     var total by remember { mutableStateOf(0) }
     var loading by remember { mutableStateOf(true) }
@@ -502,13 +466,7 @@ fun CommentsSheet(state: CodaState, song: Song, onDismiss: () -> Unit) {
         loading = false
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = glassContainerColor(),
-        shape = sheetShape,
-        dragHandle = { SheetHandle() },
-    ) {
+    GlassSheet(onDismiss = onDismiss) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp),
