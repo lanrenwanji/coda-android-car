@@ -95,7 +95,7 @@ fun SettingsScreen(state: CodaState, onBack: () -> Unit) {
     val listState = rememberLazyListState()
 
     LazyColumn(
-        Modifier.fillMaxSize().background(palette.background),
+        Modifier.fillMaxSize().background(Color.Transparent),
         state = listState,
         contentPadding = PaddingValues(bottom = 40.dp),
     ) {
@@ -347,7 +347,7 @@ private fun SettingsRow(spec: SettingsRowSpec) {
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass()
+            .liquidGlass(rimCorner = 14.dp)
             .clickable(onClick = spec.onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -385,7 +385,7 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChang
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass()
+            .liquidGlass(rimCorner = 14.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -423,7 +423,7 @@ private fun PluginUpdateRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass()
+            .liquidGlass(rimCorner = 14.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -481,7 +481,7 @@ fun PluginsScreen(state: CodaState, onBack: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(palette.background)) {
+    Column(Modifier.fillMaxSize().background(Color.Transparent)) {
         // 上游插件页只有标题与返回；安装入口在下面「安装插件」三段（从文件 / 从网址 / 插件源）。
         DetailTopBar("插件", onBack = onBack)
         LazyColumn(
@@ -605,7 +605,7 @@ private fun AddSourceCard(
     Column(
         modifier
             .clip(RoundedCornerShape(Theme.Radius.panel))
-            .liquidGlass()
+            .liquidGlass(rimCorner = Theme.Radius.panel)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
@@ -637,7 +637,7 @@ private fun PluginRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass()
+            .liquidGlass(rimCorner = 14.dp)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -685,7 +685,7 @@ private fun PluginActionRow(icon: SfSymbol, title: String, onClick: () -> Unit) 
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass()
+            .liquidGlass(rimCorner = 14.dp)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -728,7 +728,7 @@ private fun FieldBox(value: String, placeholder: String, textColor: Color, onCha
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(palette.background)
+            .background(Color.Transparent)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         if (value.isEmpty()) Text(placeholder, fontSize = 13.sp, color = palette.tertiary)
@@ -755,7 +755,7 @@ fun PluginDetailScreen(state: CodaState, pluginId: String, onBack: () -> Unit) {
     var confirmUninstall by remember { mutableStateOf(false) }
 
     if (plugin == null) {
-        Column(Modifier.fillMaxSize().background(palette.background)) {
+        Column(Modifier.fillMaxSize().background(Color.Transparent)) {
             DetailTopBar("插件", onBack = onBack)
             Text("插件不存在或已卸载", color = palette.secondary, modifier = Modifier.padding(20.dp))
         }
@@ -763,7 +763,7 @@ fun PluginDetailScreen(state: CodaState, pluginId: String, onBack: () -> Unit) {
     }
 
     LazyColumn(
-        Modifier.fillMaxSize().background(palette.background),
+        Modifier.fillMaxSize().background(Color.Transparent),
         contentPadding = PaddingValues(bottom = 40.dp),
     ) {
         item { DetailTopBar(plugin.manifest.name, onBack = onBack) }
@@ -878,7 +878,7 @@ fun PluginDetailScreen(state: CodaState, pluginId: String, onBack: () -> Unit) {
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .liquidGlass()
+                    .liquidGlass(rimCorner = 10.dp)
                     .padding(12.dp)
                     .heightIn(min = 60.dp, max = 220.dp),
             ) {
@@ -922,7 +922,7 @@ fun PluginDetailScreen(state: CodaState, pluginId: String, onBack: () -> Unit) {
 fun AboutScreen(state: CodaState, onBack: () -> Unit) {
     val palette = Coda.colors
     LazyColumn(
-        Modifier.fillMaxSize().background(palette.background),
+        Modifier.fillMaxSize().background(Color.Transparent),
         contentPadding = PaddingValues(bottom = 40.dp),
     ) {
         item { DetailTopBar("关于", onBack = onBack) }
@@ -982,7 +982,7 @@ fun StorageScreen(state: CodaState, onBack: () -> Unit) {
         downloadsSize = library.downloads.value.values.sumOf { it.size }
     }
 
-    Column(Modifier.fillMaxSize().background(palette.background)) {
+    Column(Modifier.fillMaxSize().background(Color.Transparent)) {
         DetailTopBar("存储与下载", onBack = onBack)
         LazyColumn(contentPadding = PaddingValues(bottom = 40.dp)) {
             item { SectionLabel("下载") }

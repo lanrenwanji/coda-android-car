@@ -167,7 +167,7 @@ fun HomeScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.background),
+            .background(Color.Transparent),
         contentPadding = PaddingValues(
             start = Theme.Spacing.phonePage,
             end = Theme.Spacing.phonePage,
@@ -311,7 +311,7 @@ fun HomeScreen(
                         Row(
                             Modifier
                                 .clip(RoundedCornerShape(Theme.Radius.panel))
-                                .liquidGlass()
+                                .liquidGlass(rimCorner = Theme.Radius.panel)
                                 .clickable {
                                     state.push(Screen.SceneFeed(scene.title, scene.mode, scene.sceneId))
                                 }
@@ -563,7 +563,7 @@ private fun MacHome(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.background),
+            .background(Color.Transparent),
         contentPadding = PaddingValues(
             top = 8.dp,
             bottom = contentPadding.calculateBottomPadding() + 20.dp,

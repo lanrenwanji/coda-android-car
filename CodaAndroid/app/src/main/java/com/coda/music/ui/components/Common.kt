@@ -183,12 +183,19 @@ fun RoundIconButton(
     background: Color = Color.Transparent,
     iconSize: Dp = 20.dp,
 ) {
+    // 没有单独指定底色的圆钮，默认就是一块 clear 玻璃：淡淡一层 + 环形折光，
+    // 压在封面或毛玻璃上都像一片真的玻璃，而不是一个看不见的空按钮。
+    val clear = background == Color.Transparent
     Box(
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(background)
-            .clickable(onClick = onClick),
+            .then(if (clear) Modifier.liquidGlass(strength = 0.85f, clear = true) else Modifier.background(background))
+            .then(
+                if (clear) Modifier.border(BorderStroke(0.7.dp, glassRimBrush(0.7f)), CircleShape)
+                else Modifier,
+            )
+            .glassPressable(onClick = onClick, pressedScale = 0.92f),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription, tint = tint, modifier = Modifier.size(iconSize))
@@ -214,7 +221,11 @@ fun Chip(
                 if (selected) Modifier
                 else Modifier.border(BorderStroke(0.8.dp, glassRimBrush()), RoundedCornerShape(50))
             )
-            .clickable(enabled = onClick != null) { onClick?.invoke() }
+            .glassPressable(
+                onClick = { onClick?.invoke() },
+                enabled = onClick != null,
+                pressedScale = 0.94f,
+            )
             .padding(horizontal = 14.dp, vertical = 7.dp),
     ) {
         Text(
@@ -264,11 +275,15 @@ fun EmptyState(
 
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(50)
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(50))
+            .clip(shape)
             .background(Theme.accentGradient.let { Brush.linearGradient(it) })
-            .clickable(onClick = onClick)
+            // 主按钮是 tinted 玻璃：颜色自己带，但顶上仍有一道反光、边上一圈折光
+            .liquidGlass(strength = 0.5f, tint = Color.White)
+            .border(BorderStroke(0.8.dp, glassRimBrush(0.85f)), shape)
+            .glassPressable(onClick = onClick)
             .padding(horizontal = 22.dp, vertical = 11.dp),
     ) {
         Text(text, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -288,9 +303,20 @@ fun SongRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val palette = Coda.colors
+    val rowShape = RoundedCornerShape(12.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
+            // 正在放的那一行是整块玻璃，其余行保持通透，列表才不会变成一堵白墙
+            .then(
+                if (isCurrent) {
+                    Modifier
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                        .clip(rowShape)
+                        .liquidGlass(strength = 0.85f)
+                        .border(BorderStroke(0.7.dp, glassRimBrush(0.7f)), rowShape)
+                } else Modifier,
+            )
             .clickable(onClick = onPlay)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -380,9 +406,16 @@ fun CoverCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f)
-                    .border(0.5.dp, Coda.colors.text.copy(alpha = 0.08f), RoundedCornerShape(corner)),
+                    .clip(RoundedCornerShape(corner))
+                    // 封面本身就是一张玻璃卡：面上有一道光扫过，边上有一圈折光
+                    .glassGloss(),
                 corner = corner,
                 placeholderSeed = title,
+            )
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .border(BorderStroke(0.8.dp, glassRimBrush(0.55f)), RoundedCornerShape(corner)),
             )
             if (badge != null) {
                 Box(
@@ -424,11 +457,17 @@ fun CoverCard(
 @Composable
 fun SuggestionChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val palette = Coda.colors
+    val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (palette.isDark) Color(0xFF3A2325) else Color(0xFFFCE7E7))
-            .clickable(onClick = onClick)
+            .clip(shape)
+            .background(
+                if (palette.isDark) Color(0xFF3A2325).copy(alpha = 0.85f)
+                else Color(0xFFFCE7E7).copy(alpha = 0.9f),
+            )
+            .liquidGlass(strength = 0.55f, tint = palette.accent)
+            .border(BorderStroke(0.7.dp, glassRimBrush(0.6f)), shape)
+            .glassPressable(onClick = onClick, pressedScale = 0.95f)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Text(

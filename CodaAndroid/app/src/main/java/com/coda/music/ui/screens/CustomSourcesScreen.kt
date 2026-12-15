@@ -98,7 +98,7 @@ fun CustomSourcesScreen(state: CodaState, onBack: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(palette.background)) {
+    Column(Modifier.fillMaxSize().background(Color.Transparent)) {
         DetailTopBar("自定义源管理", onBack = onBack) {
             Box(
                 Modifier.size(40.dp).clip(CircleShape).clickable {
@@ -191,7 +191,7 @@ fun CustomSourcesScreen(state: CodaState, onBack: () -> Unit) {
                         Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(10.dp))
-                            .background(palette.background)
+                            .background(Color.Transparent)
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                     ) {
                         if (link.isEmpty()) {
@@ -315,7 +315,7 @@ private fun SourceRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass()
+            .liquidGlass(rimCorner = 14.dp)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -418,7 +418,7 @@ private fun ActionRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass()
+            .liquidGlass(rimCorner = 14.dp)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

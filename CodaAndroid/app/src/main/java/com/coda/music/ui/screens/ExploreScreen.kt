@@ -113,7 +113,7 @@ fun ExploreScreen(state: CodaState, contentPadding: PaddingValues, onOpenSetting
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.background),
+            .background(Color.Transparent),
         contentPadding = PaddingValues(
             start = Theme.Spacing.phonePage,
             end = Theme.Spacing.phonePage,
@@ -321,7 +321,7 @@ fun SearchEntry(text: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .height(44.dp)
             .clip(RoundedCornerShape(12.dp))
-            .liquidGlass()
+            .liquidGlass(rimCorner = 12.dp)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -423,7 +423,7 @@ private fun MacExplore(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.background),
+            .background(Color.Transparent),
         contentPadding = PaddingValues(
             top = 8.dp,
             bottom = contentPadding.calculateBottomPadding() + 20.dp,
@@ -437,7 +437,7 @@ private fun MacExplore(
                     .padding(horizontal = 24.dp)
                     .height(44.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .liquidGlass()
+                    .liquidGlass(rimCorner = 10.dp)
                     .border(0.5.dp, palette.text.copy(alpha = 0.06f), RoundedCornerShape(10.dp))
                     .clickable {
                         state.searchSeed = null

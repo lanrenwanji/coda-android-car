@@ -3,6 +3,7 @@ import com.coda.music.ui.icons.SfSymbol
 import com.coda.music.ui.icons.Sf
 import com.coda.music.ui.icons.Icon
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -493,12 +494,16 @@ fun MacPrimaryPill(
     icon: SfSymbol? = null,
 ) {
     val palette = Coda.colors
+    val shape = RoundedCornerShape(50)
     Row(
         modifier
             .height(56.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(shape)
             .background(palette.text)
-            .clickable(onClick = onClick)
+            // 深色主按钮也是玻璃：面上有反光，边上有折光，按下会缩一点
+            .liquidGlass(strength = 0.45f, tint = Color.White)
+            .border(BorderStroke(0.8.dp, glassRimBrush(0.9f)), shape)
+            .glassPressable(onClick = onClick)
             .padding(horizontal = 28.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -527,7 +532,9 @@ fun MacCircleAction(
             .size(size)
             .clip(RoundedCornerShape(50))
             .background(background)
-            .clickable(onClick = onClick),
+            .liquidGlass(strength = 0.75f, clear = background.alpha < 0.5f)
+            .border(BorderStroke(0.8.dp, glassRimBrush(0.7f)), RoundedCornerShape(50))
+            .glassPressable(onClick = onClick, pressedScale = 0.93f),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, description, tint = tint, modifier = Modifier.size(iconSize))

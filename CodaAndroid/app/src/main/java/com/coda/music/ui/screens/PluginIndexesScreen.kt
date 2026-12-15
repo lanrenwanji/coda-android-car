@@ -63,7 +63,7 @@ fun PluginIndexesScreen(state: CodaState, onBack: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var installing by remember { mutableStateOf<String?>(null) }
 
-    Column(Modifier.fillMaxSize().background(palette.background)) {
+    Column(Modifier.fillMaxSize().background(Color.Transparent)) {
         DetailTopBar(
             "插件源",
             onBack = onBack,
@@ -217,7 +217,7 @@ private fun IndexEntryRow(
             .fillMaxWidth()
             .padding(vertical = 3.dp)
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass()
+            .liquidGlass(rimCorner = 14.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -263,7 +263,7 @@ private fun AddIndexRow(onClick: () -> Unit) {
             .fillMaxWidth()
             .padding(top = 6.dp)
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass()
+            .liquidGlass(rimCorner = 14.dp)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -289,7 +289,7 @@ private fun AddIndexDialog(onDismiss: () -> Unit, onAdd: (String, (String) -> Un
                     Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(palette.background)
+                        .background(Color.Transparent)
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                 ) {
                     if (address.isEmpty()) {

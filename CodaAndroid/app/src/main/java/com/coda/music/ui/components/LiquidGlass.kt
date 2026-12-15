@@ -2,10 +2,15 @@ package com.coda.music.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -15,6 +20,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -34,6 +40,9 @@ fun Modifier.liquidGlass(
     strength: Float = 1f,
     tint: Color? = null,
     clear: Boolean = false,
+    /** 传了圆角就顺手画一圈折光边，省得每个调用点自己再套一层 border。 */
+    rimCorner: Dp? = null,
+    rimStrength: Float = 0.75f,
 ): Modifier {
     val palette = Coda.colors
     val dark = palette.isDark
@@ -45,8 +54,8 @@ fun Modifier.liquidGlass(
     val fillAlpha = when {
         useClear && dark -> 0.06f * k
         useClear -> 0.10f * k
-        dark -> 0.52f * k
-        else -> 0.62f * k
+        dark -> 0.44f * k
+        else -> 0.46f * k
     }
     val fillTone = tint ?: if (dark) Color(0xFF1B1B1F) else Color.White
     val specular = (if (dark) 0.20f else 0.55f) * k
@@ -103,6 +112,22 @@ fun Modifier.liquidGlass(
                 ),
             )
         }
+        .then(
+            if (rimCorner != null) {
+                Modifier
+                    .shadow(
+                        elevation = 10.dp,
+                        shape = RoundedCornerShape(rimCorner),
+                        clip = false,
+                        ambientColor = Color.Black.copy(alpha = 0.10f),
+                        spotColor = Color.Black.copy(alpha = 0.14f),
+                    )
+                    .border(
+                    BorderStroke(0.8.dp, glassRimBrush(rimStrength)),
+                    RoundedCornerShape(rimCorner),
+                )
+            } else Modifier,
+        )
 }
 
 /**
@@ -170,6 +195,130 @@ fun LiquidGlassBox(
 @Composable
 fun Modifier.miniGlass(): Modifier = this
     .liquidGlass(strength = 0.9f)
+
+/**
+ * 页面底：一层很淡的彩色渐变。
+ *
+ * 参考站上的玻璃之所以看得出来，是因为它背后永远有一张有颜色的壁纸 ——
+ * 纯白底上，玻璃就是白底，什么都看不出来。所以整页先铺三团很淡的色，
+ * 卡片的折光、底栏的折射才有东西可折。
+ */
+@Composable
+fun Modifier.pageBackdrop(): Modifier {
+    val dark = Coda.colors.isDark
+    return this.drawBehind {
+        drawRect(if (dark) Color(0xFF0F0F12) else Color(0xFFF7F7F8))
+        if (dark) {
+            drawRect(
+                Brush.radialGradient(
+                    listOf(Color(0x5524304E), Color.Transparent),
+                    center = Offset(size.width * 0.10f, size.height * 0.00f),
+                    radius = size.maxDimension * 0.9f,
+                ),
+            )
+            drawRect(
+                Brush.radialGradient(
+                    listOf(Color(0x443A1E2E), Color.Transparent),
+                    center = Offset(size.width * 0.95f, size.height * 0.30f),
+                    radius = size.maxDimension * 0.75f,
+                ),
+            )
+        } else {
+            drawRect(
+                Brush.radialGradient(
+                    listOf(Color(0x66AFC8FF), Color.Transparent),
+                    center = Offset(size.width * 0.10f, size.height * 0.00f),
+                    radius = size.maxDimension * 0.9f,
+                ),
+            )
+            drawRect(
+                Brush.radialGradient(
+                    listOf(Color(0x55FFC6D8), Color.Transparent),
+                    center = Offset(size.width * 0.96f, size.height * 0.26f),
+                    radius = size.maxDimension * 0.72f,
+                ),
+            )
+            drawRect(
+                Brush.radialGradient(
+                    listOf(Color(0x44C6BDFF), Color.Transparent),
+                    center = Offset(size.width * 0.55f, size.height * 1.02f),
+                    radius = size.maxDimension * 0.85f,
+                ),
+            )
+        }
+    }
+}
+
+/**
+ * 盖在内容「之上」的一层玻璃光泽。
+ *
+ * [liquidGlass] 是画在内容底下的底色，封面、封面卡这类内容会把它整个盖住；
+ * 想要「一道光扫过这张卡」，得在内容画完之后再补：
+ *  顶部一道斜向反光 → 底边压暗 → 底边回光。
+ */
+@Composable
+fun Modifier.glassGloss(strength: Float = 1f): Modifier {
+    val k = strength.coerceIn(0f, 1.5f)
+    return this.drawWithContent {
+        drawContent()
+        drawRect(
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = 0.22f * k),
+                    Color.White.copy(alpha = 0.05f * k),
+                    Color.Transparent,
+                ),
+                start = Offset(0f, 0f),
+                end = Offset(size.width * 0.9f, size.height * 0.9f),
+            ),
+        )
+        drawRect(
+            brush = Brush.verticalGradient(
+                0.80f to Color.Transparent,
+                1f to Color.Black.copy(alpha = 0.14f * k),
+            ),
+        )
+        drawRect(
+            brush = Brush.verticalGradient(
+                0.94f to Color.Transparent,
+                1f to Color.White.copy(alpha = 0.10f * k),
+            ),
+        )
+    }
+}
+
+/**
+ * 按压会「鼓起来」的玻璃：参照站里每个 controls 都在指针下微微胀大（spring ζ 0.42）。
+ * 弹簧常数取硬一点，手感才跟得上手指，不至于拖沓。
+ */
+@Composable
+fun Modifier.glassPressable(
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    pressedScale: Float = 0.965f,
+): Modifier {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = if (pressed && enabled) pressedScale else 1f,
+        animationSpec = androidx.compose.animation.core.spring(
+            dampingRatio = 0.55f,
+            stiffness = 900f,
+        ),
+        label = "glassPress",
+    )
+    return this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .clickable(
+            interactionSource = interaction,
+            indication = null,
+            enabled = enabled,
+            onClick = onClick,
+        )
+}
 
 /**
  * 系统组件（ModalBottomSheet / Surface / Card）只能传一个纯色，

@@ -22,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
@@ -57,7 +58,7 @@ fun ListeningReportScreen(state: CodaState, onBack: () -> Unit) {
         .sortedByDescending { it.value }
 
     LazyColumn(
-        Modifier.fillMaxSize().background(palette.background),
+        Modifier.fillMaxSize().background(Color.Transparent),
         contentPadding = PaddingValues(bottom = 40.dp),
     ) {
         item { DetailTopBar("听歌报告", onBack = onBack) }

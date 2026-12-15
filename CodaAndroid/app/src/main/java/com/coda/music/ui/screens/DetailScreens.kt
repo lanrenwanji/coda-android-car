@@ -126,7 +126,7 @@ private fun MacBackBar(
                     .weight(1f)
                     .height(34.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .liquidGlass()
+                    .liquidGlass(rimCorner = 8.dp)
                     .clickable { onSearch?.invoke() }
                     .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -319,7 +319,7 @@ fun AlbumDetailScreen(state: CodaState, album: Album, onBack: () -> Unit) {
     val songs = detail?.songs.orEmpty()
     val current by state.container.player.state.collectAsState()
     val shown = detail?.album ?: album
-    Box(Modifier.fillMaxSize().background(palette.background)) {
+    Box(Modifier.fillMaxSize().background(Color.Transparent)) {
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 40.dp),
@@ -437,7 +437,7 @@ fun ArtistDetailScreen(state: CodaState, artist: Artist, onBack: () -> Unit) {
     val songs = detail?.songs.orEmpty()
     val current by state.container.player.state.collectAsState()
     val shown = detail?.artist ?: artist
-    Box(Modifier.fillMaxSize().background(palette.background)) {
+    Box(Modifier.fillMaxSize().background(Color.Transparent)) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
             item { MacBackBar(onBack = onBack) }
             item {
@@ -569,7 +569,7 @@ fun PlaylistDetailScreen(state: CodaState, playlist: Playlist, onBack: () -> Uni
     val songs = detail?.songs.orEmpty()
     val info = detail?.playlist ?: playlist
     val current by state.container.player.state.collectAsState()
-    Box(Modifier.fillMaxSize().background(palette.background)) {
+    Box(Modifier.fillMaxSize().background(Color.Transparent)) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
             item {
                 MacBackBar(
@@ -706,7 +706,7 @@ fun LocalPlaylistDetailScreen(state: CodaState, playlistId: String, onBack: () -
     val songs = playlist?.songUids?.mapNotNull { uid -> allSongs.firstOrNull { it.uid == uid } }.orEmpty()
     val current by state.container.player.state.collectAsState()
 
-    Box(Modifier.fillMaxSize().background(palette.background)) {
+    Box(Modifier.fillMaxSize().background(Color.Transparent)) {
         CoverBackdrop(songs.firstOrNull()?.coverUrl)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
             item { DetailTopBar("歌单", onBack = onBack) }
@@ -852,7 +852,7 @@ fun CollectionScreen(
 ) {
     val palette = Coda.colors
     val current by state.container.player.state.collectAsState()
-    Box(Modifier.fillMaxSize().background(palette.background)) {
+    Box(Modifier.fillMaxSize().background(Color.Transparent)) {
         CoverBackdrop(coverUrl)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
             item { DetailTopBar(title, onBack = onBack) }
@@ -902,7 +902,7 @@ fun SceneFeedScreen(state: CodaState, title: String, mode: String, sceneId: Stri
         loading = false
     }
     val current by state.container.player.state.collectAsState()
-    Column(Modifier.fillMaxSize().background(palette.background)) {
+    Column(Modifier.fillMaxSize().background(Color.Transparent)) {
         DetailTopBar(title, onBack = onBack)
         if (loading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

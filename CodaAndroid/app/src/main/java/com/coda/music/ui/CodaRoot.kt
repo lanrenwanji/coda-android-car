@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coda.music.AppContainer
 import com.coda.music.ui.components.FloatingChrome
+import com.coda.music.ui.components.pageBackdrop
 import com.coda.music.ui.components.captureBackdrop
 import com.coda.music.ui.components.chromeClearance
 import com.coda.music.ui.screens.AboutScreen
@@ -165,7 +166,7 @@ fun CodaRoot(container: AppContainer) {
         BoxWithConstraints(
             Modifier
                 .fillMaxSize()
-                .background(palette.background)
+                .pageBackdrop()
                 .systemBarsPadding(),
             contentAlignment = Alignment.Center,
         ) {
@@ -427,7 +428,7 @@ private fun OnboardingScreen(onDone: () -> Unit) {
 
     // 车机/mac 上千像素宽：引导页收在 520 的竖条里，别让文字横着铺满整块屏。
     Box(
-        Modifier.fillMaxSize().background(palette.background),
+        Modifier.fillMaxSize().pageBackdrop(),
         contentAlignment = Alignment.Center,
     ) {
     Column(

@@ -290,7 +290,7 @@ fun PlaylistPickerSheet(state: CodaState, song: Song, onDismiss: () -> Unit) {
                             Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(palette.background)
+                                .background(Color.Transparent)
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                         ) {
                             if (newName.isEmpty()) {
@@ -346,7 +346,7 @@ fun QueueSheet(state: CodaState, playback: PlaybackUiState, onDismiss: () -> Uni
                 Box(
                     Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(palette.background)
+                        .background(Color.Transparent)
                         .clickable { state.container.player.cycleMode() }
                         .padding(horizontal = 10.dp, vertical = 5.dp),
                 ) {
@@ -364,7 +364,7 @@ fun QueueSheet(state: CodaState, playback: PlaybackUiState, onDismiss: () -> Uni
                 Box(
                     Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(palette.background)
+                        .background(Color.Transparent)
                         .clickable(enabled = playback.queue.isNotEmpty()) {
                             state.container.player.clearQueue()
                             state.showQueue = false
@@ -531,7 +531,7 @@ fun CommentsSheet(state: CodaState, song: Song, onDismiss: () -> Unit) {
                     Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(50))
-                        .background(palette.background)
+                        .background(Color.Transparent)
                         .padding(horizontal = 14.dp, vertical = 9.dp),
                 ) {
                     if (draft.isEmpty()) {

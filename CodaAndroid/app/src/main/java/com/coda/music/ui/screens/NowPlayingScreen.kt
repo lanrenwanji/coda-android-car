@@ -9,6 +9,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,12 +49,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coda.music.data.model.PlayMode
@@ -61,6 +73,7 @@ import com.coda.music.data.model.Quality
 import com.coda.music.playback.PlaybackUiState
 import com.coda.music.ui.CodaState
 import com.coda.music.ui.components.CoverImage
+import com.coda.music.ui.components.liquidGlass
 import com.coda.music.ui.components.formatDuration
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
@@ -322,51 +335,24 @@ private fun TrackLine(state: CodaState, playback: PlaybackUiState, liked: Boolea
     }
 }
 
-@androidx.compose.material3.ExperimentalMaterial3Api
 @Composable
 private fun PlayerProgress(state: CodaState, playback: PlaybackUiState) {
     var dragging by remember { mutableStateOf(false) }
     var dragValue by remember { mutableFloatStateOf(0f) }
     val position = if (dragging) dragValue else playback.positionMs.toFloat()
     val duration = playback.durationMs.coerceAtLeast(1L).toFloat()
-    Slider(
-        value = position.coerceIn(0f, duration),
-        valueRange = 0f..duration,
-        onValueChange = {
+    GlassBar(
+        fraction = (position / duration).coerceIn(0f, 1f),
+        onPreview = {
             dragging = true
-            dragValue = it
+            dragValue = it * duration
         },
-        onValueChangeFinished = {
+        onCommit = {
             dragging = false
-            state.container.player.seekTo(dragValue.toLong())
+            dragValue = it * duration
+            state.container.player.seekTo((it * duration).toLong())
         },
-        thumb = {
-            Box(
-                Modifier
-                    .size(11.dp)
-                    .clip(CircleShape)
-                    .background(Color.White),
-            )
-        },
-        track = { _ ->
-            val fraction = (position / duration).coerceIn(0f, 1f)
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(3.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.28f)),
-            ) {
-                Box(
-                    Modifier
-                        .fillMaxWidth(fraction)
-                        .fillMaxHeight()
-                        .clip(CircleShape)
-                        .background(Color.White),
-                )
-            }
-        },
-        modifier = Modifier.fillMaxWidth().height(22.dp),
+        onCancel = { dragging = false },
     )
     Row(
         Modifier.fillMaxWidth(),
@@ -391,6 +377,114 @@ private fun PlayerProgress(state: CodaState, playback: PlaybackUiState) {
     }
 }
 
+/**
+ * 自绘玻璃条：一根玻璃管 + 一颗玻璃珠，拖动时整条像液体在管里走。
+ * 进度条和音量条共用，只换管径和珠子大小。
+ */
+@Composable
+private fun GlassBar(
+    fraction: Float,
+    modifier: Modifier = Modifier,
+    tubeHeight: Dp = 8.dp,
+    beadSize: Dp = 18.dp,
+    onPreview: (Float) -> Unit,
+    onCommit: (Float) -> Unit,
+    onCancel: () -> Unit,
+) {
+    var widthPx by remember { mutableIntStateOf(1) }
+    var dragging by remember { mutableStateOf(false) }
+    var dragFraction by remember { mutableFloatStateOf(0f) }
+    val beadPx = with(LocalDensity.current) { beadSize.toPx() }
+    val shown = (if (dragging) dragFraction else fraction).coerceIn(0f, 1f)
+
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(beadSize + 12.dp)
+            .onSizeChanged { widthPx = it.width.coerceAtLeast(1) }
+            .pointerInput(widthPx) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    dragging = true
+                    dragFraction = (down.position.x / widthPx).coerceIn(0f, 1f)
+                    onPreview(dragFraction)
+                    var released = false
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (change.pressed) {
+                            dragFraction = (change.position.x / widthPx).coerceIn(0f, 1f)
+                            onPreview(dragFraction)
+                        } else {
+                            released = true
+                        }
+                        change.consume()
+                        if (released) break
+                    }
+                    dragging = false
+                    if (released) onCommit(dragFraction) else onCancel()
+                }
+            },
+    ) {
+        // 玻璃管
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(tubeHeight)
+                .align(Alignment.Center)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.15f))
+                .liquidGlass(strength = 0.42f, clear = true, rimCorner = tubeHeight / 2),
+        ) {
+            // 管里已经走过的液体
+            Box(
+                Modifier
+                    .fillMaxWidth(shown)
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color.White.copy(alpha = 0.68f), Color.White),
+                        ),
+                    ),
+            )
+            // 液面上沿的高光，做成「液面」而不是色块
+            Box(
+                Modifier
+                    .fillMaxWidth(shown)
+                    .height(1.6.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.6f)),
+            )
+            // 管壁：上沿一道反光、下沿压暗，薄薄一根管子也有厚度
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .align(Alignment.TopCenter)
+                    .background(Color.White.copy(alpha = 0.42f)),
+            )
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .align(Alignment.BottomCenter)
+                    .background(Color.Black.copy(alpha = 0.20f)),
+            )        }
+        // 玻璃珠把手
+        Box(
+            Modifier
+                .align(Alignment.CenterStart)
+                .offset { IntOffset((shown * widthPx - beadPx / 2f).roundToInt(), 0) }
+                .size(beadSize)
+                .shadow(4.dp, CircleShape)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.92f))
+                .liquidGlass(strength = 0.5f, tint = Color.White)
+                .border(BorderStroke(0.9.dp, Color.White.copy(alpha = 0.8f)), CircleShape),
+        )
+    }
+}
 @Composable
 private fun IconAction(
     icon: SfSymbol,
@@ -517,37 +611,19 @@ private fun VolumeRow(state: CodaState) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Sf.speaker_1_fill, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(16.dp))
-        Slider(
-            value = volume,
-            onValueChange = {
+        GlassBar(
+            fraction = volume,
+            tubeHeight = 6.dp,
+            beadSize = 13.dp,
+            onPreview = {
                 volume = it
                 state.container.player.setVolume(it)
             },
-            thumb = {
-                Box(
-                    Modifier
-                        .size(9.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.9f)),
-                )
+            onCommit = {
+                volume = it
+                state.container.player.setVolume(it)
             },
-            track = { _ ->
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(3.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.22f)),
-                ) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth(volume.coerceIn(0f, 1f))
-                            .fillMaxHeight()
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.85f)),
-                    )
-                }
-            },
+            onCancel = {},
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
         )
         Icon(Sf.speaker_3_fill, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(16.dp))
@@ -620,9 +696,9 @@ private fun FlowingBackdrop(coverUrl: String?) {
                 .background(
                     Brush.linearGradient(
                         colors = listOf(
-                            Color.Black.copy(alpha = 0.55f),
-                            Color(0xFF101014).copy(alpha = 0.72f + phase * 0.1f),
-                            Color.Black.copy(alpha = 0.66f),
+                            Color.Black.copy(alpha = 0.30f),
+                            Color(0xFF101014).copy(alpha = 0.44f + phase * 0.08f),
+                            Color.Black.copy(alpha = 0.36f),
                         ),
                         start = androidx.compose.ui.geometry.Offset(0f, 0f),
                         end = androidx.compose.ui.geometry.Offset(1400f * phase, 2400f),

@@ -100,7 +100,7 @@ private fun WebSessionWindow(request: WebSessionRequest, scope: kotlinx.coroutin
                 Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(18.dp))
-                    .liquidGlass(),
+                    .liquidGlass(rimCorner = 18.dp),
             ) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
