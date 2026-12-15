@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,9 +28,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.coda.music.ui.theme.Coda
 
@@ -51,18 +57,45 @@ fun GlassSheet(
     val palette = Coda.colors
 
     var risen by remember { mutableStateOf(false) }
+    var closing by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { risen = true }
     val p by animateFloatAsState(
-        targetValue = if (risen) 1f else 0f,
+        targetValue = if (closing) 0f else if (risen) 1f else 0f,
         animationSpec = spring(dampingRatio = 0.86f, stiffness = 420f),
         label = "glassSheet",
     )
+    // 先演完落下的动画再真的关，不然点空白处是整个面板硬生生消失
+    LaunchedEffect(closing) {
+        if (closing) {
+            kotlinx.coroutines.delay(200)
+            onDismiss()
+        }
+    }
+    val close: () -> Unit = { if (!closing) closing = true }
+
+    // 根节点为了躲开状态栏 / 导航栏已经整体收进来了，面板要给这一圈留白补上同样的量，
+    // 否则压暗只会盖住中间那块，底栏和状态栏还是亮的。
+    val density = LocalDensity.current
+    val bars = WindowInsets.systemBars
+    val padTop = with(density) { bars.getTop(this).toFloat() }
+    val padBottom = with(density) { bars.getBottom(this).toFloat() }
 
     // 不开 Dialog：独立窗口里画不出主页那层录好的背景（采样层会变成空画布），
     // 玻璃就成了普通半透明白板。放在同一棵树上、排在内容之后，既压在底栏上面，
     // 又能真的把身后的画面放大 + 模糊贴进来。
-    androidx.activity.compose.BackHandler(enabled = true) { onDismiss() }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    androidx.activity.compose.BackHandler(enabled = true) { close() }
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) { detectTapGestures { close() } }
+            .drawBehind {
+                drawRect(
+                    color = Color.Black.copy(alpha = 0.26f * p),
+                    topLeft = Offset(0f, -padTop),
+                    size = Size(size.width, size.height + padTop + padBottom),
+                )
+            },
+    ) {
             val wide = maxWidth >= 600.dp
             val shape = if (wide) {
                 RoundedCornerShape(28.dp)
@@ -70,13 +103,8 @@ fun GlassSheet(
                 RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)
             }
 
-            // 压暗：让玻璃成为画面里唯一的亮面
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.26f * p))
-                    .pointerInput(Unit) { detectTapGestures { onDismiss() } },
-            )
+            // 压暗由外层 drawBehind 负责，这里只留一块吃掉点击的透明层
+            Box(Modifier.fillMaxSize())
 
             Column(
                 modifier = modifier

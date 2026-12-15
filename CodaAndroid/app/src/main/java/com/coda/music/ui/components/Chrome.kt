@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -121,6 +122,28 @@ fun MiniPlayerBar(
                 iconSize = 22.dp,
             )
             Spacer(Modifier.width(4.dp))
+        }
+        // 播放进度：贴在胶囊最底边的一条发丝线，跟着声音走
+        val fraction = if (state.durationMs > 0L) {
+            (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f)
+        } else 0f
+        Box(Modifier.fillMaxWidth().fillMaxHeight()) {
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(2.dp)) {
+                Box(
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .fillMaxWidth(fraction)
+                        .fillMaxHeight()
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    palette.accent.copy(alpha = 0.75f),
+                                    palette.accent.copy(alpha = 0.35f),
+                                ),
+                            ),
+                        ),
+                )
+            }
         }
     }
 }
