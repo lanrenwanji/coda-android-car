@@ -238,13 +238,17 @@ fun LoginSheet(
                     .clip(RoundedCornerShape(22.dp))
                     // 真·背景折射：把身后的画面放大一点点再模糊铺进来（Android 12+），
                     // 低版本系统自动退成不透明面板，保证二维码和文字都看得清。
-                    .liquidGlassBackdrop(
-                        backdrop = backdrop,
-                        refract = 0.06f,
-                        blur = 26.dp,
-                        tintAlpha = if (palette.isDark) 0.34f else 0.24f,
+                    // 有整页采样层（手机 / 平板）时把身后画面放大 + 模糊铺进来；
+                    // 车机没有采样层，就交给 liquidGlass 用壁纸着色器逐像素折射。
+                    .then(
+                        if (backdrop != null) Modifier.liquidGlassBackdrop(
+                            backdrop = backdrop,
+                            refract = 0.06f,
+                            blur = 26.dp,
+                            tintAlpha = if (palette.isDark) 0.34f else 0.24f,
+                        ) else Modifier,
                     )
-                    .liquidGlass(strength = 1.22f, clear = true)
+                    .liquidGlass(strength = 1.22f, clear = true, overlay = backdrop != null)
                     .border(BorderStroke(0.9.dp, glassRimBrush()), RoundedCornerShape(22.dp))
                     .verticalScroll(rememberScrollState())
                     .padding(top = if (compact) 8.dp else 10.dp, bottom = if (compact) 10.dp else 14.dp),

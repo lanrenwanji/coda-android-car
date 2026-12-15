@@ -35,7 +35,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.FilterQuality
+import kotlin.math.roundToInt
 import com.coda.music.ui.theme.Coda
 
 /**
@@ -59,21 +63,29 @@ fun Modifier.liquidGlass(
     /** 传了圆角就顺手画一圈折光边 + 投影；同时用于边缘折光带的形状。 */
     rimCorner: Dp? = null,
     rimStrength: Float = 0.75f,
+    /** true 时强制走旧的叠层高光（用于铺在已模糊 backdrop 之上的底栏 / 弹层），不做壁纸逐像素折射。 */
+    overlay: Boolean = false,
 ): Modifier {
     val palette = Coda.colors
     val dark = palette.isDark
     val k = strength.coerceIn(0f, 1.5f)
 
-    // 有人替我们录了背景（底栏采样层 / 弹层采样层）时，背景由那层负责铺；
-    // 否则玻璃自己采样壁纸——这才是普通页面里卡片能「看见」的内容。
+    // 真液态玻璃：只要背后是壁纸（且没被 tint/overlay 关掉），就走复刻参考库着色器的逐像素折射。
     val wallpaper = LocalLiquidWallpaper.current
-    val sampled = LocalBackdropLayer.current != null || LocalChromeBackdrop.current != null
-    val refractWallpaper = wallpaper != null && !sampled && wallpaper.size.width > 0f && wallpaper.size.height > 0f
+    val wallImage = if (wallpaper != null && tint == null && !overlay) {
+        remember(wallpaper, wallpaper.size, dark) { wallpaper.imageFor(dark) }
+    } else {
+        null
+    }
+    val refractWallpaper = wallImage != null && wallpaper != null
 
     val density = LocalDensity.current
     var origin by remember { mutableStateOf(Offset.Zero) }
+    val glassCache = remember { GlassBitmapCache() }
     val cornerPx = with(density) { (rimCorner ?: 0.dp).toPx() }
-    val bendPx = with(density) { 15.dp.toPx() }
+    val densityPx = density.density
+    // 旧的叠层路径（tinted 玻璃 / backdrop 模糊之上的底栏与弹层）用
+    val sampled = LocalBackdropLayer.current != null || LocalChromeBackdrop.current != null
 
     val fillTone = tint ?: if (dark) Color(0xFF14141A) else Color.White
     val fillAlpha = when {
@@ -92,49 +104,33 @@ fun Modifier.liquidGlass(
         .drawBehind {
             if (refractWallpaper) {
                 val wp = wallpaper!!
-                val relX = origin.x - wp.origin.x
-                val relY = origin.y - wp.origin.y
-                val px = relX + size.width / 2f
-                val py = relY + size.height / 2f
-                val wallSize = wp.size
-                fun refractPass(scale: Float) {
-                    withTransform({
-                        translate(-relX, -relY)
-                        scale(scale, scale, Offset(px, py))
-                    }) {
-                        drawLiquidWallpaper(wallSize, dark)
-                    }
-                }
-                // 玻璃主体：背后的壁纸放大一点点
-                refractPass(1f + 0.07f * k)
-                // 边缘折光带：贴着边的一圈放得更多，背景在这里被「掰弯」
-                val shortSide = minOf(size.width, size.height)
-                val bend = minOf(bendPx, shortSide * 0.22f)
-                if (cornerPx > 0f && shortSide > bend * 2.6f) {
-                    val inner = Path().apply {
-                        addRoundRect(
-                            RoundRect(
-                                left = bend,
-                                top = bend,
-                                right = size.width - bend,
-                                bottom = size.height - bend,
-                                cornerRadius = CornerRadius(maxOf(1f, cornerPx - bend * 0.5f)),
-                            ),
-                        )
-                    }
-                    clipPath(inner, clipOp = ClipOp.Difference) {
-                        refractPass(1f + 0.38f * k)
-                    }
-                }
-                // 折光带和主体之间补一圈很淡的亮线，透镜的「台阶」才看得出来
-                if (cornerPx > 0f && shortSide > bend * 2.6f) {
-                    drawRoundRect(
-                        color = Color.White.copy(alpha = (if (dark) 0.10f else 0.16f) * k),
-                        topLeft = Offset(bend, bend),
-                        size = Size(size.width - bend * 2f, size.height - bend * 2f),
-                        cornerRadius = CornerRadius(maxOf(1f, cornerPx - bend * 0.5f)),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
+                val wPx = size.width.roundToInt()
+                val hPx = size.height.roundToInt()
+                val img = glassCache.obtain(
+                    wall = wallImage!!,
+                    ox = origin.x,
+                    oy = origin.y,
+                    wPx = wPx,
+                    hPx = hPx,
+                    radiusPx = if (rimCorner != null) cornerPx else -1f,
+                    dark = dark,
+                    strength = k,
+                    tint = if (dark) 0.55f else 0.54f,
+                    dispersion = 0.12f,
+                    density = densityPx,
+                    wallOx = wp.origin.x,
+                    wallOy = wp.origin.y,
+                )
+                if (img != null) {
+                    drawImage(
+                        image = img,
+                        srcOffset = IntOffset.Zero,
+                        srcSize = IntSize(img.width, img.height),
+                        dstOffset = IntOffset.Zero,
+                        dstSize = IntSize(wPx, hPx),
+                        filterQuality = FilterQuality.Low,
                     )
+                    return@drawBehind
                 }
             }
 
@@ -218,6 +214,21 @@ fun Modifier.liquidGlass(
 class LiquidWallpaperState {
     var origin by mutableStateOf(Offset.Zero)
     var size by mutableStateOf(Size.Zero)
+
+    @Volatile
+    private var cached: WallpaperImage? = null
+
+    /** 按当前窗口像素尺寸生成（或复用）壁纸位图；壁纸只画一次，页面底与玻璃采样共用同一份像素。 */
+    fun imageFor(dark: Boolean): WallpaperImage? {
+        val sw = size.width.toInt()
+        val sh = size.height.toInt()
+        if (sw < 2 || sh < 2) return null
+        val cur = cached
+        if (cur != null && cur.width == sw && cur.height == sh && cur.dark == dark) return cur
+        val built = LiquidWallpaperRenderer.build(sw, sh, dark)
+        cached = built
+        return built
+    }
 }
 
 /** 根节点提供的壁纸采样信息；播放页、弹层等自己画背景的地方提供 null 关掉。 */
@@ -410,11 +421,26 @@ fun LiquidGlassBox(
 fun Modifier.miniGlass(): Modifier = this
     .liquidGlass(strength = 0.9f)
 
-/** 页面底：整张彩色流体壁纸。 */
+/** 页面底：整张彩色流体壁纸（用缓存的壁纸位图，和玻璃采样同一份像素）。 */
 @Composable
 fun Modifier.pageBackdrop(): Modifier {
     val dark = Coda.colors.isDark
-    return this.drawBehind { drawLiquidWallpaper(size, dark) }
+    val wp = LocalLiquidWallpaper.current
+    val img = if (wp != null) remember(wp, wp.size, dark) { wp.imageFor(dark) } else null
+    return this.drawBehind {
+        if (img != null) {
+            drawImage(
+                image = img.image,
+                srcOffset = IntOffset.Zero,
+                srcSize = IntSize(img.width, img.height),
+                dstOffset = IntOffset.Zero,
+                dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
+                filterQuality = FilterQuality.Low,
+            )
+        } else {
+            drawLiquidWallpaper(size, dark)
+        }
+    }
 }
 
 /**

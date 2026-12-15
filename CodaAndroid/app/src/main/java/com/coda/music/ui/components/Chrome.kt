@@ -178,7 +178,19 @@ fun GlassTabBar(
                         .padding(horizontal = 4.dp)
                         .height(46.dp)
                         .clip(RoundedCornerShape(23.dp))
-                        .background(if (selected) palette.accentSoft else Color.Transparent)
+                        .then(
+                            // 选中态是一枚 tinted 玻璃透镜：先按着色器折射背景，再罩一层淡红。
+                            // 手机底栏整条已经铺了身后内容的模糊采样，透镜再折壁纸会和底下的虚化对不上，沿用实色。
+                            if (selected) {
+                                if (LocalChromeBackdrop.current != null) {
+                                    Modifier.background(palette.accentSoft)
+                                } else {
+                                    Modifier
+                                        .liquidGlass(strength = 1.2f)
+                                        .background(palette.accent.copy(alpha = 0.16f))
+                                }
+                            } else Modifier,
+                        )
                         .clickable { onSelect(tab) },
                     contentAlignment = Alignment.Center,
                 ) {

@@ -74,7 +74,7 @@ fun GlassSurface(
                     )
                 } else Modifier,
             )
-            .liquidGlass(strength = 1.1f, tint = color, clear = backdrop != null)
+            .liquidGlass(strength = 1.1f, tint = color, clear = backdrop != null, overlay = backdrop != null)
             .then(
                 if (border) {
                     Modifier.border(BorderStroke(0.9.dp, glassRimBrush()), shape)

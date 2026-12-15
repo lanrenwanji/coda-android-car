@@ -138,7 +138,7 @@ fun GlassSheet(
                         else if (palette.isDark) Color(0xFF1E1E22).copy(alpha = 0.42f)
                         else Color.White.copy(alpha = 0.30f),
                     )
-                    .liquidGlass(strength = 1.15f, clear = true)
+                    .liquidGlass(strength = 1.15f, clear = true, overlay = backdrop != null)
                     .border(1.dp, glassRimBrush(), shape)
                     .navigationBarsPadding()
                     // 吃掉落在玻璃上的点击，别让它们穿到背后的遮罩把弹层关掉
