@@ -125,19 +125,21 @@ fun GlassSheet(
                         if (backdrop != null) {
                             Modifier.liquidGlassBackdrop(
                                 backdrop = backdrop,
-                                refract = 0.06f,
+                                refract = 0.065f,
                                 blur = 26.dp,
+                                tintAlpha = if (palette.isDark) 0.28f else 0.14f,
                             )
                         } else Modifier,
                     )
-                    // 白度单独用 background 上一层：drawWithContent 里画的矩形在弹层这种
-                    // 被提升成独立 RenderNode 的节点上会被后面的内容盖掉，背景层不会。
+                    // 玻璃面白度压薄：手机上是「身后的页面被放大模糊后的真折射」，
+                    // 车机没有采样层时由 liquidGlass 自己把壁纸折进来，都不能再盖一层 0.82 的厚白板。
                     .background(
-                        if (palette.isDark) Color(0xFF1E1E22).copy(alpha = 0.78f)
-                        else Color.White.copy(alpha = 0.82f),
+                        if (backdrop == null) Color.Transparent
+                        else if (palette.isDark) Color(0xFF1E1E22).copy(alpha = 0.42f)
+                        else Color.White.copy(alpha = 0.30f),
                     )
-                    .liquidGlass(clear = true)
-                    .border(0.9.dp, glassRimBrush(), shape)
+                    .liquidGlass(strength = 1.15f, clear = true)
+                    .border(1.dp, glassRimBrush(), shape)
                     .navigationBarsPadding()
                     // 吃掉落在玻璃上的点击，别让它们穿到背后的遮罩把弹层关掉
                     .pointerInput(Unit) { detectTapGestures { } },

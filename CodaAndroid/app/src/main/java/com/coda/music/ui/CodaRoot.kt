@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,14 +40,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coda.music.AppContainer
 import com.coda.music.ui.components.FloatingChrome
+import com.coda.music.ui.components.GlassTabBar
+import com.coda.music.ui.components.LiquidWallpaperState
+import com.coda.music.ui.components.LocalLiquidWallpaper
 import com.coda.music.ui.components.pageBackdrop
 import com.coda.music.ui.components.captureBackdrop
 import com.coda.music.ui.components.chromeClearance
@@ -153,6 +160,8 @@ fun CodaRoot(container: AppContainer) {
         val backdropLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
         // 底栏 / 迷你播放条用的采样层：只录「页面内容」，不含栏本身，否则会自己拍到自己。
         val contentLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+        // 壁纸坐标：每张玻璃卡片都按窗口坐标把壁纸重画一遍再放大，做出真正的背景折射。
+        val wallpaperState = remember { LiquidWallpaperState() }
 
         BackHandler(enabled = state.loginSourceId != null || state.nowPlayingOpen || state.stack.isNotEmpty() || state.tab != IOSTab.HOME) {
             when {
@@ -167,6 +176,10 @@ fun CodaRoot(container: AppContainer) {
             Modifier
                 .fillMaxSize()
                 .pageBackdrop()
+                .onGloballyPositioned { coords ->
+                    wallpaperState.origin = coords.positionInWindow()
+                    wallpaperState.size = Size(coords.size.width.toFloat(), coords.size.height.toFloat())
+                }
                 .systemBarsPadding(),
             contentAlignment = Alignment.Center,
         ) {
@@ -176,6 +189,7 @@ fun CodaRoot(container: AppContainer) {
             val sidebarWidth = windowClass.sidebarWidth
             androidx.compose.runtime.CompositionLocalProvider(
                 LocalWindowClass provides windowClass,
+                LocalLiquidWallpaper provides wallpaperState,
             ) {
             Box(
                 Modifier
@@ -323,14 +337,44 @@ fun CodaRoot(container: AppContainer) {
                 Box(Modifier.align(Alignment.CenterStart).fillMaxHeight()) {
                     CarSidebar(state, width = sidebarWidth)
                 }
-                CarPlayerBar(
-                    state = state,
-                    playback = playback,
-                    compact = windowClass == WindowClass.Tablet,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
-                )
+                if (windowClass == WindowClass.Desktop) {
+                    // 车机底栏：不再让播放条横贯整块屏，改成居中的两枚悬浮玻璃胶囊 ——
+                    // 左边是「推荐 / 探索 / 音乐库」导航，右边是紧凑播放条，总宽固定、留白对称。
+                    Row(
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .padding(start = sidebarWidth + 16.dp, end = 24.dp, bottom = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.width(340.dp)) {
+                            GlassTabBar(
+                                selection = state.tab,
+                                onSelect = {
+                                    state.tab = it
+                                    state.popToRoot()
+                                },
+                            )
+                        }
+                        CarPlayerBar(
+                            state = state,
+                            playback = playback,
+                            compact = true,
+                            modifier = Modifier.width(620.dp),
+                        )
+                    }
+                } else {
+                    CarPlayerBar(
+                        state = state,
+                        playback = playback,
+                        compact = true,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+                    )
+                }
             }
 
             // 播放页整窗覆盖（车机模式下也盖住侧栏与播放条），对齐 macOS 版的全窗口 play view。
@@ -346,12 +390,15 @@ fun CodaRoot(container: AppContainer) {
                 ) + fadeOut(tween(200)),
                 modifier = Modifier.fillMaxSize(),
             ) {
+                // 播放页自己画深色封面模糊底，不再采样整页壁纸
+                androidx.compose.runtime.CompositionLocalProvider(LocalLiquidWallpaper provides null) {
                 NowPlayingScreen(
                     state = state,
                     onDismiss = { state.nowPlayingOpen = false },
                     onOpenComments = { state.showComments = true },
                     onOpenQueue = { state.showQueue = true },
                 )
+                }
             }
 
             // 登录音乐平台：上游是弹在窗口上的 sheet（连侧栏一起压暗），取消即关闭。

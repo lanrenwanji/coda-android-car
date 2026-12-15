@@ -168,21 +168,8 @@ fun CarSidebar(state: CodaState, width: androidx.compose.ui.unit.Dp = SidebarWid
                 .padding(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SidebarSection(title = "音乐") {
-                SidebarRow(Sf.house_fill, "推荐", selected = state.currentScreen == null && state.tab == IOSTab.HOME, accentIcon = true) {
-                    state.tab = IOSTab.HOME
-                    state.popToRoot()
-                }
-                SidebarRow(Sf.compass_fill, "探索", selected = state.currentScreen == null && state.tab == IOSTab.EXPLORE, accentIcon = true) {
-                    state.tab = IOSTab.EXPLORE
-                    state.popToRoot()
-                }
-                SidebarRow(Sf.person_crop_circle, "账户", selected = state.currentScreen == null && state.tab == IOSTab.LIBRARY, accentIcon = true) {
-                    state.tab = IOSTab.LIBRARY
-                    state.popToRoot()
-                }
-            }
-
+            // 「推荐 / 探索 / 音乐库」由车机底部的悬浮玻璃导航条承担（见 CodaRoot 的 Desktop 分支），
+            // 侧栏只留「我的」与歌单，避免同一组入口出现两次。
             SidebarSection(title = "我的") {
                 SidebarRow(Sf.heart_fill, "我喜欢的音乐", accentIcon = true) { state.push(Screen.LikedSongs) }
                 SidebarRow(Sf.arrow_down_circle, "已下载", accentIcon = true) { state.push(Screen.Downloads) }
@@ -332,9 +319,8 @@ fun CarPlayerBar(
         ?: if (duration > 0) (playback.positionMs.toFloat() / duration).coerceIn(0f, 1f) else 0f
 
     val barShape = RoundedCornerShape(if (compact) 22.dp else 26.dp)
-    Row(
+    Box(
         modifier
-            .fillMaxWidth()
             .height(if (compact) 58.dp else BarHeight)
             .shadow(
                 elevation = 22.dp,
@@ -344,11 +330,16 @@ fun CarPlayerBar(
                 spotColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.28f),
             )
             .clip(barShape)
-            .liquidGlass(strength = 1.05f)
-            .border(0.9.dp, glassRimBrush(), barShape)
-            .padding(horizontal = if (compact) 12.dp else 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .liquidGlass(strength = 1.05f, rimCorner = if (compact) 22.dp else 26.dp)
+            .border(0.9.dp, glassRimBrush(), barShape),
     ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .fillMaxHeight()
+                .padding(horizontal = if (compact) 12.dp else 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
         Row(
             Modifier
                 .then(if (compact) Modifier.weight(1f) else Modifier.width(180.dp))
@@ -498,6 +489,24 @@ fun CarPlayerBar(
         }
         BarIcon(Sf.list_bullet, "播放列表", size = 19.dp) { state.showQueue = true }
         BarIcon(Sf.ellipsis, "更多", size = 22.dp) { song?.let { state.songMenu = it } }
+        }
+        }
+        if (compact) {
+            // 贴底发丝进度线：紧凑播放条也能一眼看到播到哪儿了
+            val f = fraction.coerceIn(0f, 1f)
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(2.dp)) {
+                Box(
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .fillMaxWidth(f)
+                        .fillMaxHeight()
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(palette.accent.copy(alpha = 0.9f), palette.accent.copy(alpha = 0.45f)),
+                            ),
+                        ),
+                )
+            }
         }
     }
 }

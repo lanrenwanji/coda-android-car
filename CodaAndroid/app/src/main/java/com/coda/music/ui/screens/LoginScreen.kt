@@ -242,7 +242,7 @@ fun LoginSheet(
                         backdrop = backdrop,
                         refract = 0.06f,
                         blur = 26.dp,
-                        tintAlpha = if (palette.isDark) 0.52f else 0.72f,
+                        tintAlpha = if (palette.isDark) 0.34f else 0.24f,
                     )
                     .liquidGlass(strength = 1.22f, clear = true)
                     .border(BorderStroke(0.9.dp, glassRimBrush()), RoundedCornerShape(22.dp))

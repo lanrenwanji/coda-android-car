@@ -67,13 +67,14 @@ fun GlassSurface(
                 if (backdrop != null) {
                     Modifier.liquidGlassBackdrop(
                         backdrop = backdrop,
-                        refract = 0.03f,
-                        blur = 24.dp,
-                        tintAlpha = if (palette.isDark) 0.52f else 0.74f,
+                        refract = 0.055f,
+                        blur = 22.dp,
+                        // 白罩只能薄薄一层：糊满 0.74 就是一块白板，后面的封面再花也看不出来
+                        tintAlpha = if (palette.isDark) 0.36f else 0.30f,
                     )
                 } else Modifier,
             )
-            .liquidGlass(tint = color, clear = backdrop != null)
+            .liquidGlass(strength = 1.1f, tint = color, clear = backdrop != null)
             .then(
                 if (border) {
                     Modifier.border(BorderStroke(0.9.dp, glassRimBrush()), shape)
