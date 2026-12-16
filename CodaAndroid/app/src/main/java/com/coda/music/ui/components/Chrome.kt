@@ -181,12 +181,13 @@ fun GlassTabBar(
                         .then(
                             // 选中态是一枚 tinted 玻璃透镜（参考库 tinted 材质：accent 色铺满、棱边透回页面底色、
                             // 带顶部反光 / 内阴影带 / 折光边）。tinted 玻璃不采样背景，手机和车机通用。
-                            if (selected) Modifier.liquidGlass(strength = 1.15f, fill = palette.accent) else Modifier,
+                            if (selected) Modifier.liquidGlass(strength = 1.15f, fill = palette.accentSoft) else Modifier,
                         )
                         .clickable { onSelect(tab) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    val selectedInk = if (selected) Color.White else palette.secondary
+                    // 参考两版截图：选中项是「淡红 tinted 玻璃底 + 红色图标/文字」，未选中为深灰。
+                    val selectedInk = if (selected) palette.accent else palette.secondary
                     // 图标字形本身带上下留白，直接把内容盒居中会让图标与文字整体偏上，
                     // 这里补 1.5dp 让视觉重心落在胶囊正中。
                     Column(

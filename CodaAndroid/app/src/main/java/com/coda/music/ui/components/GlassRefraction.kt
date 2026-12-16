@@ -87,58 +87,47 @@ object LiquidWallpaperRenderer {
         }
 
         if (dark) {
+            // 暗色：深海军蓝底上只有几团很淡的雾色光，不用高饱和彩虹
             gradientRect(
-                LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), intArrayOf(0xFF080D1C.toInt(), 0xFF17143C.toInt(), 0xFF0A1222.toInt()), null, Shader.TileMode.CLAMP),
+                LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), intArrayOf(0xFF0A0E1A.toInt(), 0xFF121728.toInt(), 0xFF0B1120.toInt()), null, Shader.TileMode.CLAMP),
             )
-            disc(0.08f, 0.10f, d * 0.44f, 0x2F62FF, 0.88f)
-            disc(0.30f, 0.80f, d * 0.30f, 0x00B8E6, 0.66f)
-            disc(0.52f, 0.16f, d * 0.28f, 0x7C3AED, 0.70f)
-            disc(0.72f, 0.64f, d * 0.36f, 0xFF2E7E, 0.74f)
-            disc(0.93f, 0.18f, d * 0.30f, 0x00D2A0, 0.58f)
-            disc(0.86f, 0.96f, d * 0.34f, 0xFF7A2E, 0.70f)
-            disc(0.42f, 1.02f, d * 0.34f, 0x4F46E5, 0.70f)
-            bubble(0.18f, 0.30f, 0.090f, 0x93C5FD, 0.34f)
-            bubble(0.38f, 0.62f, 0.110f, 0x67E8F9, 0.32f)
-            bubble(0.62f, 0.30f, 0.085f, 0xFDE68A, 0.30f)
-            bubble(0.83f, 0.55f, 0.100f, 0xF9A8D4, 0.32f)
-            bubble(0.55f, 0.85f, 0.090f, 0xC4B5FD, 0.30f)
-            bubble(0.28f, 0.95f, 0.075f, 0x6EE7B7, 0.28f)
-            bubble(0.72f, 0.12f, 0.070f, 0xFFFFFF, 0.24f)
-            bubble(0.95f, 0.78f, 0.090f, 0xFDBA74, 0.30f)
+            disc(0.12f, 0.10f, d * 0.52f, 0x3B66D9, 0.34f)
+            disc(0.86f, 0.14f, d * 0.46f, 0x6A56C9, 0.28f)
+            disc(0.78f, 0.74f, d * 0.50f, 0xB44C7A, 0.24f)
+            disc(0.22f, 0.82f, d * 0.48f, 0x2C7EA6, 0.26f)
+            disc(0.94f, 0.88f, d * 0.38f, 0xC77A45, 0.20f)
+            bubble(0.30f, 0.28f, 0.160f, 0x8FA8E8, 0.16f)
+            bubble(0.72f, 0.42f, 0.180f, 0xA9C4FF, 0.14f)
+            bubble(0.48f, 0.74f, 0.200f, 0xFFFFFF, 0.10f)
+            bubble(0.86f, 0.66f, 0.140f, 0xFFD9C2, 0.12f)
         } else {
+            // 浅色：雾面淡紫蓝底，几团柔和的大色晕（低饱和），玻璃折边时仍能看出颜色的弯折
             gradientRect(
                 LinearGradient(
                     0f, 0f, w.toFloat(), h.toFloat(),
-                    intArrayOf(0xFFE9EEFF.toInt(), 0xFFFBE8F6.toInt(), 0xFFE6F2FF.toInt(), 0xFFFFF1E2.toInt()),
+                    intArrayOf(0xFFF1F4FE.toInt(), 0xFFF7F1FB.toInt(), 0xFFF1F7FF.toInt(), 0xFFFDF4EC.toInt()),
                     null, Shader.TileMode.CLAMP,
                 ),
             )
-            disc(0.10f, 0.14f, d * 0.44f, 0x3D7BFF, 0.80f)
-            disc(0.30f, 0.80f, d * 0.30f, 0x22C8E8, 0.62f)
-            disc(0.52f, 0.16f, d * 0.28f, 0x8B5CF6, 0.58f)
-            disc(0.72f, 0.62f, d * 0.36f, 0xFF5CA8, 0.72f)
-            disc(0.93f, 0.20f, d * 0.30f, 0xFF9838, 0.74f)
-            disc(0.86f, 0.95f, d * 0.34f, 0xFFC24D, 0.68f)
-            disc(0.42f, 1.02f, d * 0.34f, 0x35D6A4, 0.56f)
-            disc(0.04f, 0.92f, d * 0.30f, 0x7C4DFF, 0.66f)
+            disc(0.14f, 0.10f, d * 0.52f, 0xAFC4FF, 0.34f)
+            disc(0.88f, 0.12f, d * 0.44f, 0xD8C8FF, 0.26f)
+            disc(0.78f, 0.72f, d * 0.48f, 0xFFC9DC, 0.28f)
+            disc(0.22f, 0.80f, d * 0.46f, 0xBFE0FF, 0.28f)
+            disc(0.50f, 0.46f, d * 0.42f, 0xFFFFFF, 0.30f)
+            disc(0.96f, 0.88f, d * 0.36f, 0xFFDCC2, 0.24f)
+            disc(0.04f, 0.46f, d * 0.34f, 0xD3DCFF, 0.24f)
             // 左上角柔光
             gradientRect(
                 LinearGradient(
                     0f, 0f, w * 0.55f, h * 0.75f,
-                    intArrayOf(alpha(0xFFFFFF, 0.30f), alpha(0xFFFFFF, 0f)),
+                    intArrayOf(alpha(0xFFFFFF, 0.40f), alpha(0xFFFFFF, 0f)),
                     null, Shader.TileMode.CLAMP,
                 ),
             )
-            bubble(0.18f, 0.30f, 0.090f, 0xFFFFFF, 0.55f)
-            bubble(0.38f, 0.62f, 0.110f, 0x7FE3FF, 0.52f)
-            bubble(0.62f, 0.30f, 0.085f, 0xFFD86B, 0.52f)
-            bubble(0.83f, 0.55f, 0.100f, 0xFF8FC2, 0.52f)
-            bubble(0.55f, 0.85f, 0.090f, 0xC4A6FF, 0.48f)
-            bubble(0.28f, 0.95f, 0.075f, 0x6EE7B7, 0.48f)
-            bubble(0.72f, 0.12f, 0.070f, 0xFFFFFF, 0.42f)
-            bubble(0.95f, 0.78f, 0.090f, 0xFFB36B, 0.48f)
-            bubble(0.05f, 0.62f, 0.080f, 0x9DB8FF, 0.48f)
-            bubble(0.45f, 0.45f, 0.060f, 0xFFFFFF, 0.40f)
+            bubble(0.30f, 0.24f, 0.160f, 0xFFFFFF, 0.22f)
+            bubble(0.72f, 0.40f, 0.180f, 0xE6EEFF, 0.20f)
+            bubble(0.48f, 0.72f, 0.200f, 0xFFFFFF, 0.18f)
+            bubble(0.86f, 0.66f, 0.140f, 0xFFF0E2, 0.18f)
         }
         paint.shader = null
         val pixels = IntArray(w * h)

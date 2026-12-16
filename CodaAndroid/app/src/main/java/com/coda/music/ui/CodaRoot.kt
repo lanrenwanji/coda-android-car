@@ -175,7 +175,6 @@ fun CodaRoot(container: AppContainer) {
         BoxWithConstraints(
             Modifier
                 .fillMaxSize()
-                .pageBackdrop()
                 .onGloballyPositioned { coords ->
                     wallpaperState.origin = coords.positionInWindow()
                     wallpaperState.size = Size(coords.size.width.toFloat(), coords.size.height.toFloat())
@@ -191,6 +190,8 @@ fun CodaRoot(container: AppContainer) {
                 LocalWindowClass provides windowClass,
                 LocalLiquidWallpaper provides wallpaperState,
             ) {
+            // 壁纸底：由缓存的壁纸位图铺满窗口（和玻璃采样同一份像素），必须放在 provider 里面才能拿到图像
+            Box(Modifier.matchParentSize().pageBackdrop())
             Box(
                 Modifier
                     .then(
@@ -338,17 +339,17 @@ fun CodaRoot(container: AppContainer) {
                     CarSidebar(state, width = sidebarWidth)
                 }
                 if (windowClass == WindowClass.Desktop) {
-                    // 车机底栏：不再让播放条横贯整块屏，改成居中的两枚悬浮玻璃胶囊 ——
-                    // 左边是「推荐 / 探索 / 音乐库」导航，右边是紧凑播放条，总宽固定、留白对称。
+                    // 车机底栏：占满宽度（侧栏右侧到屏幕右缘）的三段式悬浮玻璃胶囊，
+                    // 参照截图布局 —— 左：推荐/探索/音乐库导航；中：播放控制；右：收藏/歌词/队列/更多。
                     Row(
                         Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
-                            .padding(start = sidebarWidth + 16.dp, end = 24.dp, bottom = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+                            .padding(start = sidebarWidth + 12.dp, end = 12.dp, bottom = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(Modifier.width(340.dp)) {
+                        Box(Modifier.width(348.dp)) {
                             GlassTabBar(
                                 selection = state.tab,
                                 onSelect = {
@@ -361,7 +362,12 @@ fun CodaRoot(container: AppContainer) {
                             state = state,
                             playback = playback,
                             compact = true,
-                            modifier = Modifier.width(620.dp),
+                            splitActions = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                        CarUtilityBar(
+                            state = state,
+                            playback = playback,
                         )
                     }
                 } else {

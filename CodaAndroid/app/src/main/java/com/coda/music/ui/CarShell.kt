@@ -309,6 +309,7 @@ fun CarPlayerBar(
     playback: PlaybackUiState,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    splitActions: Boolean = false,
 ) {
     val palette = Coda.colors
     val song = playback.song
@@ -318,10 +319,12 @@ fun CarPlayerBar(
     val fraction = dragging
         ?: if (duration > 0) (playback.positionMs.toFloat() / duration).coerceIn(0f, 1f) else 0f
 
-    val barShape = RoundedCornerShape(if (compact) 22.dp else 26.dp)
+    val carPill = compact
+    val barRadius = if (carPill) 32.dp else 26.dp
+    val barShape = RoundedCornerShape(barRadius)
     Box(
         modifier
-            .height(if (compact) 58.dp else BarHeight)
+            .height(if (carPill) 64.dp else BarHeight)
             .shadow(
                 elevation = 22.dp,
                 shape = barShape,
@@ -330,7 +333,7 @@ fun CarPlayerBar(
                 spotColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.28f),
             )
             .clip(barShape)
-            .liquidGlass(strength = 1.05f, rimCorner = if (compact) 22.dp else 26.dp)
+            .liquidGlass(strength = 1.05f, rimCorner = barRadius)
             .border(0.9.dp, glassRimBrush(), barShape),
     ) {
         Row(
@@ -350,7 +353,7 @@ fun CarPlayerBar(
         ) {
             CoverImage(
                 url = song?.coverUrl,
-                modifier = Modifier.size(if (compact) 34.dp else 40.dp),
+                modifier = Modifier.size(if (compact) 38.dp else 40.dp),
                 corner = 7.dp,
                 placeholderSeed = song?.title ?: "Coda",
             )
@@ -450,12 +453,14 @@ fun CarPlayerBar(
 
         Spacer(Modifier.width(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (!splitActions) {
         BarIcon(
             if (liked) Sf.star_fill else Sf.star,
             "收藏",
             tint = if (liked) palette.accent else palette.text,
             size = 22.dp,
         ) { song?.let { state.container.library.toggleLike(it) } }
+        }
         BarIcon(Sf.backward_fill, "上一首", size = 24.dp) { state.container.player.previous() }
         if (playback.isBuffering) {
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
@@ -487,8 +492,10 @@ fun CarPlayerBar(
             if (song != null) state.nowPlayingOpen = true
         }
         }
+        if (!splitActions) {
         BarIcon(Sf.list_bullet, "播放列表", size = 19.dp) { state.showQueue = true }
         BarIcon(Sf.ellipsis, "更多", size = 22.dp) { song?.let { state.songMenu = it } }
+        }
         }
         }
         if (compact) {
@@ -507,6 +514,56 @@ fun CarPlayerBar(
                         ),
                 )
             }
+        }
+    }
+}
+
+/**
+ * 车机底栏右侧的「实用功能」玻璃胶囊（对齐参考截图的三段式底栏）：
+ * 收藏 / 歌词 / 播放列表 / 更多，与中间播放胶囊同高同圆角。
+ */
+@Composable
+fun CarUtilityBar(
+    state: CodaState,
+    playback: PlaybackUiState,
+    modifier: Modifier = Modifier,
+) {
+    val palette = Coda.colors
+    val song = playback.song
+    val liked = song != null && state.container.library.isLiked(song)
+    val shape = RoundedCornerShape(32.dp)
+    Box(
+        modifier
+            .height(64.dp)
+            .shadow(
+                elevation = 22.dp,
+                shape = shape,
+                clip = false,
+                ambientColor = Color.Black.copy(alpha = 0.22f),
+                spotColor = Color.Black.copy(alpha = 0.28f),
+            )
+            .clip(shape)
+            .liquidGlass(strength = 1.05f, rimCorner = 32.dp)
+            .border(0.9.dp, glassRimBrush(), shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            Modifier.padding(horizontal = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BarIcon(
+                if (liked) Sf.star_fill else Sf.star,
+                "收藏",
+                tint = if (liked) palette.accent else palette.text,
+                size = 22.dp,
+            ) { song?.let { state.container.library.toggleLike(it) } }
+            BarIcon(Sf.quote_bubble, "歌词", size = 20.dp) {
+                state.showLyrics = !state.showLyrics
+                if (song != null) state.nowPlayingOpen = true
+            }
+            BarIcon(Sf.list_bullet, "播放列表", size = 20.dp) { state.showQueue = true }
+            BarIcon(Sf.ellipsis, "更多", size = 22.dp) { song?.let { state.songMenu = it } }
         }
     }
 }
