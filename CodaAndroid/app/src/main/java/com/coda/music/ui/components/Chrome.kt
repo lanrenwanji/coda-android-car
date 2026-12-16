@@ -179,21 +179,14 @@ fun GlassTabBar(
                         .height(46.dp)
                         .clip(RoundedCornerShape(23.dp))
                         .then(
-                            // 选中态是一枚 tinted 玻璃透镜：先按着色器折射背景，再罩一层淡红。
-                            // 手机底栏整条已经铺了身后内容的模糊采样，透镜再折壁纸会和底下的虚化对不上，沿用实色。
-                            if (selected) {
-                                if (LocalChromeBackdrop.current != null) {
-                                    Modifier.background(palette.accentSoft)
-                                } else {
-                                    Modifier
-                                        .liquidGlass(strength = 1.2f)
-                                        .background(palette.accent.copy(alpha = 0.16f))
-                                }
-                            } else Modifier,
+                            // 选中态是一枚 tinted 玻璃透镜（参考库 tinted 材质：accent 色铺满、棱边透回页面底色、
+                            // 带顶部反光 / 内阴影带 / 折光边）。tinted 玻璃不采样背景，手机和车机通用。
+                            if (selected) Modifier.liquidGlass(strength = 1.15f, fill = palette.accent) else Modifier,
                         )
                         .clickable { onSelect(tab) },
                     contentAlignment = Alignment.Center,
                 ) {
+                    val selectedInk = if (selected) Color.White else palette.secondary
                     // 图标字形本身带上下留白，直接把内容盒居中会让图标与文字整体偏上，
                     // 这里补 1.5dp 让视觉重心落在胶囊正中。
                     Column(
@@ -203,7 +196,7 @@ fun GlassTabBar(
                         Icon(
                             symbol = tab.icon(),
                             contentDescription = tab.title,
-                            tint = if (selected) palette.accent else palette.secondary,
+                            tint = selectedInk,
                             modifier = Modifier.size(23.dp),
                         )
                         Spacer(Modifier.height(2.dp))
@@ -211,7 +204,7 @@ fun GlassTabBar(
                             tab.title,
                             fontSize = 10.sp,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                            color = if (selected) palette.accent else palette.secondary,
+                            color = selectedInk,
                         )
                     }
                 }

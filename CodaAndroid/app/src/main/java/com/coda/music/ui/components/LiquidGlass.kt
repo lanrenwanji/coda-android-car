@@ -65,6 +65,8 @@ fun Modifier.liquidGlass(
     rimStrength: Float = 0.75f,
     /** true 时强制走旧的叠层高光（用于铺在已模糊 backdrop 之上的底栏 / 弹层），不做壁纸逐像素折射。 */
     overlay: Boolean = false,
+    /** 非空时走参考库的 tinted 玻璃：用这枚颜色铺满玻璃面，带顶部反光 / 内阴影 / 折光边（不再折射背景）。 */
+    fill: Color? = null,
 ): Modifier {
     val palette = Coda.colors
     val dark = palette.isDark
@@ -120,6 +122,11 @@ fun Modifier.liquidGlass(
                     density = densityPx,
                     wallOx = wp.origin.x,
                     wallOy = wp.origin.y,
+                    fillRgb = fill?.let {
+                        ((it.red * 255f + 0.5f).toInt() shl 16) or
+                            ((it.green * 255f + 0.5f).toInt() shl 8) or
+                            (it.blue * 255f + 0.5f).toInt()
+                    } ?: -1,
                 )
                 if (img != null) {
                     drawImage(

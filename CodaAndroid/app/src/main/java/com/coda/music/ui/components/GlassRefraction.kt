@@ -183,6 +183,8 @@ object LiquidGlassShader {
         density: Float,
         wallOx: Float,
         wallOy: Float,
+        /** ≥0 时走参考库的 tinted 玻璃：自身颜色铺满中间、棱边 20% 透回页面底色，不采样背景；-1 为 clear 折射玻璃。 */
+        fillRgb: Int = -1,
         outScale: Float,
         rw: Int,
         rh: Int,
@@ -206,6 +208,14 @@ object LiquidGlassShader {
         val topBase = 0.02f * strength
         val tint = tintAlpha.coerceIn(0f, 1f)
         val tc = if (dark) 0x28 / 255f else 1f
+        val isTinted = fillRgb >= 0
+        val fillR = if (isTinted) ((fillRgb shr 16) and 0xFF) / 255f else 0f
+        val fillG = if (isTinted) ((fillRgb shr 8) and 0xFF) / 255f else 0f
+        val fillB = if (isTinted) (fillRgb and 0xFF) / 255f else 0f
+        // tinted 玻璃的底色（页面表面）：边缘混回一点点页面颜色，像颜色在棱边变薄
+        val surfR = if (dark) 0.105f else 0.955f
+        val surfG = if (dark) 0.105f else 0.945f
+        val surfB = if (dark) 0.118f else 0.975f
         val rimW = max(density * 1.1f, scale)
         val rimSoft = rimW * 1.6f
         val rimOff = rimW * 1.8f
@@ -283,20 +293,32 @@ object LiquidGlassShader {
                 var cr: Float
                 var cg: Float
                 var cb: Float
-                run {
-                    val ux = (wx + bx * (1f + split)) - 0.5f
-                    val uy = (wy + by * (1f + split)) - 0.5f
-                    cr = sampleChannel(pixels, imgW, imgH, ux, uy, 16)
-                }
-                run {
-                    val ux = (wx + bx) - 0.5f
-                    val uy = (wy + by) - 0.5f
-                    cg = sampleChannel(pixels, imgW, imgH, ux, uy, 8)
-                }
-                run {
-                    val ux = (wx + bx * (1f - split)) - 0.5f
-                    val uy = (wy + by * (1f - split)) - 0.5f
-                    cb = sampleChannel(pixels, imgW, imgH, ux, uy, 0)
+                if (isTinted) {
+                    // ---- tinted 玻璃：mix(uSurface, uColor, 1 - edge·0.2) ----
+                    val mixT = 1f - edge * 0.2f
+                    cr = surfR + (fillR - surfR) * mixT
+                    cg = surfG + (fillG - surfG) * mixT
+                    cb = surfB + (fillB - surfB) * mixT
+                } else {
+                    // ---- 背景重采样（R/G/B 分读，带色散）----
+                    // 采样点 = 元素中心 + local + bend
+                    val wx = ecx + lx
+                    val wy = ecy + ly
+                    run {
+                        val ux = (wx + bx * (1f + split)) - 0.5f
+                        val uy = (wy + by * (1f + split)) - 0.5f
+                        cr = sampleChannel(pixels, imgW, imgH, ux, uy, 16)
+                    }
+                    run {
+                        val ux = (wx + bx) - 0.5f
+                        val uy = (wy + by) - 0.5f
+                        cg = sampleChannel(pixels, imgW, imgH, ux, uy, 8)
+                    }
+                    run {
+                        val ux = (wx + bx * (1f - split)) - 0.5f
+                        val uy = (wy + by * (1f - split)) - 0.5f
+                        cb = sampleChannel(pixels, imgW, imgH, ux, uy, 0)
+                    }
                 }
 
                 // ---- 顶部反光 top reflection ----
@@ -309,8 +331,8 @@ object LiquidGlassShader {
                 cg *= dimF(1f - top)
                 cb *= dimF(1f - top * 0.72f)
 
-                // ---- tint：白 / 深色覆盖层 ----
-                if (tint > 0f) {
+                // ---- tint：白 / 深色覆盖层（tinted 玻璃自带颜色，不再罩白）----
+                if (tint > 0f && !isTinted) {
                     cr += (tc - cr) * tint
                     cg += (tc - cg) * tint
                     cb += (tc - cb) * tint
@@ -417,6 +439,7 @@ class GlassBitmapCache {
         val tint: Float,
         val dispersion: Float,
         val density: Float,
+        val fillRgb: Int,
     )
 
     fun obtain(
@@ -433,12 +456,13 @@ class GlassBitmapCache {
         density: Float,
         wallOx: Float = 0f,
         wallOy: Float = 0f,
+        fillRgb: Int = -1,
     ): ImageBitmap? {
         if (wPx < 2 || hPx < 2) return null
         // 位置量化到 8px 网格：滚动时少重算，肉眼几乎看不出位移
         val qox = ((ox / 8f).toInt()) * 8
         val qoy = ((oy / 8f).toInt()) * 8
-        val k = RenderKey(wall, qox, qoy, wPx, hPx, radiusPx, dark, strength, tint, dispersion, density)
+        val k = RenderKey(wall, qox, qoy, wPx, hPx, radiusPx, dark, strength, tint, dispersion, density, fillRgb)
         val cached = bitmap
         if (k == key && cached != null) return cached
 
@@ -461,6 +485,7 @@ class GlassBitmapCache {
             density = density,
             wallOx = wallOx,
             wallOy = wallOy,
+            fillRgb = fillRgb,
             outScale = outScale,
             rw = rw,
             rh = rh,
