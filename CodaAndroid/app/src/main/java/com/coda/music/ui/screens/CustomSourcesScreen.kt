@@ -315,7 +315,7 @@ private fun SourceRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(rimCorner = 14.dp)
+            .liquidGlass(corner = Theme.Glass.row)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -418,7 +418,7 @@ private fun ActionRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(rimCorner = 14.dp)
+            .liquidGlass(corner = Theme.Glass.row)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

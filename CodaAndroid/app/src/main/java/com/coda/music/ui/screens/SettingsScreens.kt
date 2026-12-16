@@ -62,6 +62,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 import com.coda.music.ui.components.liquidGlass
 import com.coda.music.ui.components.glassContainerColor
+import com.coda.music.ui.components.glassContainer
 
 /** 界面缩放档位：缩放倍数 → 按钮文案。上限 1.3，再大车机侧栏就挤到不好点了。 */
 private val UiScaleOptions = listOf(
@@ -347,7 +348,7 @@ private fun SettingsRow(spec: SettingsRowSpec) {
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(rimCorner = 14.dp)
+            .liquidGlass(corner = Theme.Glass.row)
             .clickable(onClick = spec.onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -385,7 +386,7 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChang
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(rimCorner = 14.dp)
+            .liquidGlass(corner = Theme.Glass.row)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -423,7 +424,7 @@ private fun PluginUpdateRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(rimCorner = 14.dp)
+            .liquidGlass(corner = Theme.Glass.row)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -605,12 +606,12 @@ private fun AddSourceCard(
     Column(
         modifier
             .clip(RoundedCornerShape(Theme.Radius.panel))
-            .liquidGlass(rimCorner = Theme.Radius.panel)
+            .liquidGlass(corner = Theme.Glass.card)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
         Box(
-            Modifier.size(38.dp).clip(RoundedCornerShape(10.dp)).background(palette.accentSoft),
+            Modifier.size(38.dp).glassContainer(corner = Theme.Glass.control, fill = palette.accentSoft, strength = Theme.Glass.STRENGTH_THIN, elevation = 0.dp),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, null, tint = palette.accent, modifier = Modifier.size(20.dp))
@@ -637,7 +638,7 @@ private fun PluginRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(rimCorner = 14.dp)
+            .liquidGlass(corner = Theme.Glass.row)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -685,7 +686,7 @@ private fun PluginActionRow(icon: SfSymbol, title: String, onClick: () -> Unit) 
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(rimCorner = 14.dp)
+            .liquidGlass(corner = Theme.Glass.row)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -826,8 +827,12 @@ fun PluginDetailScreen(state: CodaState, pluginId: String, onBack: () -> Unit) {
                         Box(
                             Modifier
                                 .padding(end = 8.dp)
-                                .clip(RoundedCornerShape(50))
-                                .background(if (selected) palette.accentSoft else palette.background)
+                                .glassContainer(
+                                    corner = Theme.Glass.pill,
+                                    fill = if (selected) palette.accentSoft else null,
+                                    strength = Theme.Glass.STRENGTH_THIN,
+                                    elevation = 0.dp,
+                                )
                                 .clickable { state.container.plugins.setState(pluginId, source.id, candidate) }
                                 .padding(horizontal = 12.dp, vertical = 5.dp),
                         ) {
@@ -878,7 +883,7 @@ fun PluginDetailScreen(state: CodaState, pluginId: String, onBack: () -> Unit) {
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .liquidGlass(rimCorner = 10.dp)
+                    .liquidGlass(corner = Theme.Glass.row)
                     .padding(12.dp)
                     .heightIn(min = 60.dp, max = 220.dp),
             ) {
@@ -934,8 +939,12 @@ fun AboutScreen(state: CodaState, onBack: () -> Unit) {
                 Box(
                     Modifier
                         .size(76.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(palette.accent),
+                        .glassContainer(
+                            corner = Theme.Glass.card,
+                            fill = palette.accent,
+                            strength = Theme.Glass.STRENGTH_THIN,
+                            elevation = 8.dp,
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Sf.headphones, null, tint = Color.White, modifier = Modifier.size(40.dp))

@@ -188,7 +188,7 @@ fun LibraryScreen(state: CodaState, contentPadding: PaddingValues, onOpenSetting
                     Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(Theme.Radius.panel))
-                        .liquidGlass(rimCorner = Theme.Radius.panel)
+                        .liquidGlass(corner = Theme.Glass.card)
                         .clickable { showCreate = true }
                         .padding(18.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -309,7 +309,7 @@ fun LibraryScreen(state: CodaState, contentPadding: PaddingValues, onOpenSetting
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(Theme.Radius.panel))
-                    .liquidGlass(rimCorner = Theme.Radius.panel)
+                    .liquidGlass(corner = Theme.Glass.card)
                     .clickable { state.push(Screen.ListeningReport) }
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -368,7 +368,7 @@ private fun QuickTile(
     Row(
         modifier
             .clip(RoundedCornerShape(Theme.Radius.panel))
-            .liquidGlass(rimCorner = Theme.Radius.panel)
+            .liquidGlass(corner = Theme.Glass.card)
             .clickable(onClick = onClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -403,7 +403,7 @@ private fun AccountCard(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Theme.Radius.panel))
-            .liquidGlass(rimCorner = Theme.Radius.panel)
+            .liquidGlass(corner = Theme.Glass.card)
             .clickable {
                 if (account == null) {
                     platforms.firstOrNull()?.let { onLogin(it.first) } ?: onOpenSettings()

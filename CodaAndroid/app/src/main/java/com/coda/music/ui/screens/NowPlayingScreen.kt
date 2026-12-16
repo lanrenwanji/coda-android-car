@@ -74,6 +74,7 @@ import com.coda.music.playback.PlaybackUiState
 import com.coda.music.ui.CodaState
 import com.coda.music.ui.components.CoverImage
 import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.glassContainer
 import com.coda.music.ui.components.formatDuration
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
@@ -432,9 +433,7 @@ private fun GlassBar(
                 .fillMaxWidth()
                 .height(tubeHeight)
                 .align(Alignment.Center)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.15f))
-                .liquidGlass(strength = 0.42f, clear = true, rimCorner = tubeHeight / 2),
+                .liquidGlass(strength = Theme.Glass.STRENGTH_CLEAR, corner = tubeHeight / 2),
         ) {
             // 管里已经走过的液体
             Box(
@@ -477,11 +476,12 @@ private fun GlassBar(
                 .align(Alignment.CenterStart)
                 .offset { IntOffset((shown * widthPx - beadPx / 2f).roundToInt(), 0) }
                 .size(beadSize)
-                .shadow(4.dp, CircleShape)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.92f))
-                .liquidGlass(strength = 0.5f, tint = Color.White)
-                .border(BorderStroke(0.9.dp, Color.White.copy(alpha = 0.8f)), CircleShape),
+                .glassContainer(
+                    corner = Theme.Glass.pill,
+                    fill = Color.White.copy(alpha = 0.92f),
+                    strength = Theme.Glass.STRENGTH_THIN,
+                    elevation = 4.dp,
+                ),
         )
     }
 }
@@ -493,7 +493,15 @@ private fun IconAction(
     onClick: () -> Unit,
 ) {
     Box(
-        Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onClick),
+        Modifier
+            .size(40.dp)
+            .glassContainer(
+                corner = Theme.Glass.pill,
+                fill = Color.White.copy(alpha = 0.10f),
+                strength = Theme.Glass.STRENGTH_THIN,
+                elevation = 0.dp,
+            )
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, label, tint = tint, modifier = Modifier.size(22.dp))
@@ -506,8 +514,12 @@ private fun QualityPill(quality: String, onPick: (String) -> Unit) {
     Box {
         Row(
             Modifier
-                .clip(RoundedCornerShape(50))
-                .border(0.8.dp, Color.White.copy(alpha = 0.28f), RoundedCornerShape(50))
+                .glassContainer(
+                    corner = Theme.Glass.pill,
+                    fill = Color(0xFF25252E),
+                    strength = Theme.Glass.STRENGTH_THIN,
+                    elevation = 0.dp,
+                )
                 .clickable { expanded = true }
                 .padding(horizontal = 10.dp, vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -681,7 +693,7 @@ private fun FlowingBackdrop(coverUrl: String?) {
         ),
         label = "phase",
     )
-    Box(Modifier.fillMaxSize().background(Color(0xFF15151A))) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF0B0E18))) {
         if (!coverUrl.isNullOrBlank()) {
             CoverImage(
                 url = coverUrl,

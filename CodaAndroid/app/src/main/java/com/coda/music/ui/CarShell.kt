@@ -53,7 +53,8 @@ import com.coda.music.ui.components.PlatformMark
 import com.coda.music.ui.components.formatDuration
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.components.liquidGlass
-import com.coda.music.ui.components.glassRimBrush
+import com.coda.music.ui.components.glassContainer
+import com.coda.music.ui.theme.Theme
 
 /**
  * 车机外壳。版式按 macOS 版源码还原：
@@ -333,8 +334,7 @@ fun CarPlayerBar(
                 spotColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.28f),
             )
             .clip(barShape)
-            .liquidGlass(strength = 1.05f, rimCorner = barRadius)
-            .border(0.9.dp, glassRimBrush(), barShape),
+            .liquidGlass(strength = 1.05f, corner = barRadius),
     ) {
         Row(
             Modifier
@@ -543,8 +543,7 @@ fun CarUtilityBar(
                 spotColor = Color.Black.copy(alpha = 0.28f),
             )
             .clip(shape)
-            .liquidGlass(strength = 1.05f, rimCorner = 32.dp)
-            .border(0.9.dp, glassRimBrush(), shape),
+            .liquidGlass(strength = 1.05f, corner = Theme.Glass.dock),
         contentAlignment = Alignment.Center,
     ) {
         Row(

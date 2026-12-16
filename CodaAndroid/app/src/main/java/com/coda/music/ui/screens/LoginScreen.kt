@@ -60,13 +60,12 @@ import com.coda.music.plugin.LoginQrSession
 import com.coda.music.plugin.PlatformSource
 import com.coda.music.ui.CodaState
 import com.coda.music.ui.components.CoverImage
-import com.coda.music.ui.components.glassRimBrush
 import com.coda.music.ui.components.liquidGlass
-import com.coda.music.ui.components.liquidGlassBackdrop
-import androidx.compose.ui.graphics.layer.GraphicsLayer
+import com.coda.music.ui.components.glassContainer
 import com.coda.music.ui.icons.Icon
 import com.coda.music.ui.icons.Sf
 import com.coda.music.ui.theme.Coda
+import com.coda.music.ui.theme.Theme
 import kotlinx.coroutines.launch
 
 /**
@@ -81,7 +80,6 @@ import kotlinx.coroutines.launch
 fun LoginSheet(
     state: CodaState,
     sourceId: String,
-    backdrop: GraphicsLayer? = null,
     onClose: () -> Unit,
 ) {
     val palette = Coda.colors
@@ -228,28 +226,11 @@ fun LoginSheet(
                 Modifier
                     .width(sheetWidth)
                     .heightIn(max = maxHeight)
-                    .shadow(
+                    .glassContainer(
+                        corner = Theme.Glass.panel,
+                        strength = Theme.Glass.STRENGTH_THICK,
                         elevation = 28.dp,
-                        shape = RoundedCornerShape(22.dp),
-                        clip = false,
-                        ambientColor = Color.Black.copy(alpha = 0.26f),
-                        spotColor = Color.Black.copy(alpha = 0.30f),
                     )
-                    .clip(RoundedCornerShape(22.dp))
-                    // 真·背景折射：把身后的画面放大一点点再模糊铺进来（Android 12+），
-                    // 低版本系统自动退成不透明面板，保证二维码和文字都看得清。
-                    // 有整页采样层（手机 / 平板）时把身后画面放大 + 模糊铺进来；
-                    // 车机没有采样层，就交给 liquidGlass 用壁纸着色器逐像素折射。
-                    .then(
-                        if (backdrop != null) Modifier.liquidGlassBackdrop(
-                            backdrop = backdrop,
-                            refract = 0.06f,
-                            blur = 26.dp,
-                            tintAlpha = if (palette.isDark) 0.34f else 0.24f,
-                        ) else Modifier,
-                    )
-                    .liquidGlass(strength = 1.22f, clear = true, overlay = backdrop != null)
-                    .border(BorderStroke(0.9.dp, glassRimBrush()), RoundedCornerShape(22.dp))
                     .verticalScroll(rememberScrollState())
                     .padding(top = if (compact) 8.dp else 10.dp, bottom = if (compact) 10.dp else 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -450,22 +431,16 @@ private fun PlatformSwitcher(
             val shape = RoundedCornerShape(50)
             Row(
                 Modifier
-                    .clip(shape)
-                    // 弹层底色本来就接近纯白，玻璃胶囊在白底上只剩一圈影子，
-                    // 未选中态直接用 iOS 的 systemFill 灰，边界更清楚。
-                    .background(
-                        when {
-                            chosen -> palette.accentSoft
-                            palette.isDark -> Color(0x1FFFFFFF)
-                            else -> Color(0xFFF1F1F5)
-                        },
-                    )
-                    .border(
-                        if (chosen) 1.dp else 0.8.dp,
-                        if (chosen) SolidColor(palette.accent.copy(alpha = 0.55f))
-                        else SolidColor(if (palette.isDark) Color(0x1FFFFFFF) else Color(0x0F000000)),
-                        shape,
-                    )
+                    .glassContainer(
+                    corner = Theme.Glass.pill,
+                    fill = when {
+                        chosen -> palette.accentSoft
+                        palette.isDark -> Color(0x1FFFFFFF)
+                        else -> null
+                    },
+                    strength = Theme.Glass.STRENGTH_THIN,
+                    elevation = if (chosen) 2.dp else 0.dp,
+                )
                     .clickable { onPick(platform) }
                     .padding(
                         horizontal = if (compact) 10.dp else 12.dp,
@@ -583,12 +558,17 @@ private fun SmallAction(
     Box(
         modifier
             .alpha(if (enabled) 1f else 0.5f)
-            .clip(shape)
-            .then(if (primary) Modifier.background(palette.accent) else Modifier.liquidGlass(strength = 0.95f))
-            .border(
-                0.8.dp,
-                if (primary) SolidColor(Color.Transparent) else glassRimBrush(0.9f),
-                shape,
+            .then(
+                if (primary) Modifier.glassContainer(
+                    corner = Theme.Glass.pill,
+                    fill = palette.accent,
+                    strength = Theme.Glass.STRENGTH_THIN,
+                    elevation = 6.dp,
+                ) else Modifier.glassContainer(
+                    corner = Theme.Glass.pill,
+                    strength = Theme.Glass.STRENGTH_THIN,
+                    elevation = 4.dp,
+                ),
             )
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -610,8 +590,11 @@ private fun SegmentedChannels(channels: List<AuthChannel>, chosen: String?, onSe
     Row(
         Modifier
             .padding(horizontal = 18.dp)
-            .clip(RoundedCornerShape(11.dp))
-            .background(palette.groupedBackground)
+            .glassContainer(
+                corner = Theme.Glass.control,
+                strength = Theme.Glass.STRENGTH_THIN,
+                elevation = 4.dp,
+            )
             .padding(2.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -620,8 +603,14 @@ private fun SegmentedChannels(channels: List<AuthChannel>, chosen: String?, onSe
             Box(
                 Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(9.dp))
-                    .then(if (active) Modifier.liquidGlass() else Modifier)
+                    .then(
+                        if (active) Modifier.glassContainer(
+                            corner = Theme.Glass.row,
+                            fill = if (palette.isDark) Color(0xFF2B2B33) else Color.White,
+                            strength = Theme.Glass.STRENGTH_THIN,
+                            elevation = 0.dp,
+                        ) else Modifier,
+                    )
                     .clickable { onSelect(item.id) }
                     .padding(vertical = 6.dp),
                 contentAlignment = Alignment.Center,
@@ -770,9 +759,12 @@ private fun PillAction(text: String, compact: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Row(
         Modifier
-            .clip(shape)
-            .liquidGlass(strength = 1.05f)
-            .border(BorderStroke(0.9.dp, glassRimBrush()), shape)
+            .glassContainer(
+                corner = Theme.Glass.pill,
+                fill = palette.accentSoft,
+                strength = Theme.Glass.STRENGTH_THIN,
+                elevation = 4.dp,
+            )
             .clickable(onClick = onClick)
             .padding(horizontal = if (compact) 16.dp else 20.dp, vertical = if (compact) 7.dp else 9.dp),
         verticalAlignment = Alignment.CenterVertically,

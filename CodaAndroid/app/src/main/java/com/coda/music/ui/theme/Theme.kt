@@ -33,6 +33,25 @@ object Theme {
         val panel = 20.dp
     }
 
+    /** 液态玻璃设计系统 · 统一圆角（参考库 pill / card / sheet 三级）。 */
+    object Glass {
+        /** 胶囊 / 圆形（Shader 自动按短边一半夹成 pill）。 */
+        val pill = 999.dp
+        /** 输入框、小按钮、图标底。 */
+        val control = 16.dp
+        /** 列表行、普通卡片。 */
+        val row = 14.dp
+        val card = 22.dp
+        /** 大面板 / 弹层。 */
+        val panel = 28.dp
+        /** 车机底栏等大胶囊。 */
+        val dock = 32.dp
+        /** 统一玻璃厚度档位。 */
+        const val STRENGTH_CLEAR = 1.0f
+        const val STRENGTH_THIN = 0.78f
+        const val STRENGTH_THICK = 1.15f
+    }
+
     object Spacing {
         val micro = 2.dp
         val tight = 4.dp

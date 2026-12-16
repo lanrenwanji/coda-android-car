@@ -62,6 +62,7 @@ import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
 import kotlinx.coroutines.launch
 import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.glassContainer
 
 @Composable
 fun DetailTopBar(title: String, onBack: () -> Unit, trailing: (@Composable () -> Unit)? = null) {
@@ -126,7 +127,7 @@ private fun MacBackBar(
                     .weight(1f)
                     .height(34.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .liquidGlass(rimCorner = 8.dp)
+                    .liquidGlass(corner = Theme.Glass.row)
                     .clickable { onSearch?.invoke() }
                     .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -149,8 +150,12 @@ private fun MacBackBar(
 private fun MacPlayPill(label: String, onClick: () -> Unit) {
     Row(
         Modifier
-            .clip(RoundedCornerShape(50))
-            .background(Color(0xFF1F1F22))
+            .glassContainer(
+                corner = Theme.Glass.pill,
+                fill = Color(0xFF1F1F22),
+                strength = Theme.Glass.STRENGTH_THIN,
+                elevation = 4.dp,
+            )
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -257,8 +262,12 @@ private fun DetailHero(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
                 Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(palette.accent)
+                    .glassContainer(
+                        corner = Theme.Glass.pill,
+                        fill = palette.accent,
+                        strength = Theme.Glass.STRENGTH_THIN,
+                        elevation = 6.dp,
+                    )
                     .clickable(onClick = onPlay)
                     .padding(horizontal = 22.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,

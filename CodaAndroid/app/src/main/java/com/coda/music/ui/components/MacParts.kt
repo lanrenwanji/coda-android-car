@@ -1,7 +1,10 @@
 package com.coda.music.ui.components
-import com.coda.music.ui.icons.SfSymbol
-import com.coda.music.ui.icons.Sf
-import com.coda.music.ui.icons.Icon
+import com.coda.music.ui.icons.SfSymbol
+import com.coda.music.ui.components.glassContainer
+import com.coda.music.ui.icons.Sf
+import com.coda.music.ui.components.glassContainer
+import com.coda.music.ui.icons.Icon
+import com.coda.music.ui.components.glassContainer
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -34,8 +37,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.coda.music.data.model.Song
-import com.coda.music.ui.theme.Coda
+import com.coda.music.data.model.Song
+import com.coda.music.ui.components.glassContainer
+import com.coda.music.ui.theme.Coda
+import com.coda.music.ui.components.glassContainer
+import com.coda.music.ui.theme.Theme
+import com.coda.music.ui.components.glassContainer
 
 /**
  * macOS 版 Coda 的主内容区部件，尺寸取自上游源码：
@@ -216,8 +223,14 @@ fun MacCoverCard(
     val palette = Coda.colors
     Column(
         modifier
-            .width(size)
-            .clickable(onClick = onClick),
+            .width(size + 16.dp)
+            .glassContainer(
+                corner = Theme.Glass.card,
+                strength = Theme.Glass.STRENGTH_THIN,
+                elevation = 8.dp,
+            )
+            .clickable(onClick = onClick)
+            .padding(8.dp),
     ) {
         Box(
             Modifier
@@ -229,11 +242,6 @@ fun MacCoverCard(
                 modifier = Modifier.fillMaxSize(),
                 corner = 22.dp,
                 placeholderSeed = title,
-            )
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .border(0.5.dp, palette.text.copy(alpha = 0.08f), RoundedCornerShape(22.dp)),
             )
             if (playCount > 0) {
                 Box(
@@ -494,15 +502,15 @@ fun MacPrimaryPill(
     icon: SfSymbol? = null,
 ) {
     val palette = Coda.colors
-    val shape = RoundedCornerShape(50)
     Row(
         modifier
             .height(56.dp)
-            .clip(shape)
-            .background(palette.text)
-            // 深色主按钮也是玻璃：面上有反光，边上有折光，按下会缩一点
-            .liquidGlass(strength = 0.45f, tint = Color.White)
-            .border(BorderStroke(0.8.dp, glassRimBrush(0.9f)), shape)
+            .glassContainer(
+                corner = Theme.Glass.pill,
+                fill = palette.accent,
+                strength = Theme.Glass.STRENGTH_THIN,
+                elevation = 10.dp,
+            )
             .glassPressable(onClick = onClick)
             .padding(horizontal = 28.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -530,10 +538,12 @@ fun MacCircleAction(
     Box(
         modifier
             .size(size)
-            .clip(RoundedCornerShape(50))
-            .background(background)
-            .liquidGlass(strength = 0.75f, clear = background.alpha < 0.5f)
-            .border(BorderStroke(0.8.dp, glassRimBrush(0.7f)), RoundedCornerShape(50))
+            .glassContainer(
+                corner = Theme.Glass.pill,
+                fill = if (background == Coda.colors.surface || background.alpha >= 0.99f) null else background,
+                strength = Theme.Glass.STRENGTH_THIN,
+                elevation = 6.dp,
+            )
             .glassPressable(onClick = onClick, pressedScale = 0.93f),
         contentAlignment = Alignment.Center,
     ) {

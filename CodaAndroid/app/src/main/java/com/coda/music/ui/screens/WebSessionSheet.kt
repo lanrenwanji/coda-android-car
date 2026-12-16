@@ -48,6 +48,7 @@ import com.coda.music.plugin.WebSessionBus
 import com.coda.music.plugin.WebSessionRequest
 import com.coda.music.plugin.WebSessionResult
 import com.coda.music.ui.theme.Coda
+import com.coda.music.ui.theme.Theme
 import kotlinx.coroutines.launch
 import com.coda.music.ui.components.liquidGlass
 
@@ -100,7 +101,7 @@ private fun WebSessionWindow(request: WebSessionRequest, scope: kotlinx.coroutin
                 Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(18.dp))
-                    .liquidGlass(rimCorner = 18.dp),
+                    .liquidGlass(corner = Theme.Glass.card),
             ) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),

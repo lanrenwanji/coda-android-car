@@ -60,6 +60,7 @@ import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
 import kotlinx.coroutines.async
 import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.glassContainer
 
 private data class HomeData(
     val loading: Boolean = true,
@@ -246,8 +247,12 @@ fun HomeScreen(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(Theme.Radius.panel))
-                        .background(palette.accentSoft)
+                        .glassContainer(
+                            corner = Theme.Glass.card,
+                            fill = palette.accentSoft,
+                            strength = Theme.Glass.STRENGTH_THIN,
+                            elevation = 4.dp,
+                        )
                         .clickable { refreshKey++ }
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -311,7 +316,7 @@ fun HomeScreen(
                         Row(
                             Modifier
                                 .clip(RoundedCornerShape(Theme.Radius.panel))
-                                .liquidGlass(rimCorner = Theme.Radius.panel)
+                                .liquidGlass(corner = Theme.Glass.card)
                                 .clickable {
                                     state.push(Screen.SceneFeed(scene.title, scene.mode, scene.sceneId))
                                 }
@@ -641,8 +646,12 @@ private fun MacHome(
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(palette.accentSoft)
+                        .glassContainer(
+                            corner = Theme.Glass.row,
+                            fill = palette.accentSoft,
+                            strength = Theme.Glass.STRENGTH_THIN,
+                            elevation = 4.dp,
+                        )
                         .clickable { onRefresh() }
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,

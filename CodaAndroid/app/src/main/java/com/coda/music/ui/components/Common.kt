@@ -1,7 +1,10 @@
 package com.coda.music.ui.components
-import com.coda.music.ui.icons.SfSymbol
-import com.coda.music.ui.icons.Sf
-import com.coda.music.ui.icons.Icon
+import com.coda.music.ui.icons.SfSymbol
+import com.coda.music.ui.components.glassContainer
+import com.coda.music.ui.icons.Sf
+import com.coda.music.ui.components.glassContainer
+import com.coda.music.ui.icons.Icon
+import com.coda.music.ui.components.glassContainer
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -37,49 +40,28 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.coda.music.data.model.Song
-import com.coda.music.ui.theme.Coda
-import com.coda.music.ui.theme.Theme
+import com.coda.music.data.model.Song
+import com.coda.music.ui.components.glassContainer
+import com.coda.music.ui.theme.Coda
+import com.coda.music.ui.components.glassContainer
+import com.coda.music.ui.theme.Theme
+import com.coda.music.ui.components.glassContainer
 
 @Composable
 fun GlassSurface(
     modifier: Modifier = Modifier,
-    corner: Dp = Theme.Radius.panel,
-    color: Color? = null,
-    border: Boolean = true,
+    corner: Dp = Theme.Glass.card,
+    fill: Color? = null,
+    elevation: Dp = 12.dp,
     content: @Composable () -> Unit,
 ) {
-    val shape = RoundedCornerShape(corner)
-    val palette = Coda.colors
-    val backdrop = LocalChromeBackdrop.current
     Box(
-        modifier = modifier
-            .shadow(
-                elevation = 20.dp,
-                shape = shape,
-                clip = false,
-                ambientColor = Color.Black.copy(alpha = 0.20f),
-                spotColor = Color.Black.copy(alpha = 0.26f),
-            )
-            .clip(shape)
-            // 有采样层时，把身后滚动的封面放大 + 模糊贴进来：这才是「玻璃下面有东西在动」。
-            .then(
-                if (backdrop != null) {
-                    Modifier.liquidGlassBackdrop(
-                        backdrop = backdrop,
-                        refract = 0.055f,
-                        blur = 22.dp,
-                        // 白罩只能薄薄一层：糊满 0.74 就是一块白板，后面的封面再花也看不出来
-                        tintAlpha = if (palette.isDark) 0.36f else 0.30f,
-                    )
-                } else Modifier,
-            )
-            .liquidGlass(strength = 1.1f, tint = color, clear = backdrop != null, overlay = backdrop != null)
-            .then(
-                if (border) {
-                    Modifier.border(BorderStroke(0.9.dp, glassRimBrush()), shape)
-                } else Modifier
-            ),
+        modifier = modifier.glassContainer(
+            corner = corner,
+            fill = fill,
+            strength = if (fill != null) Theme.Glass.STRENGTH_CLEAR else Theme.Glass.STRENGTH_CLEAR,
+            elevation = elevation,
+        ),
     ) {
         content()
     }
@@ -186,15 +168,25 @@ fun RoundIconButton(
 ) {
     // 没有单独指定底色的圆钮，默认就是一块 clear 玻璃：淡淡一层 + 环形折光，
     // 压在封面或毛玻璃上都像一片真的玻璃，而不是一个看不见的空按钮。
-    val clear = background == Color.Transparent
+    val isClear = background == Color.Transparent
     Box(
         modifier = modifier
             .size(size)
-            .clip(CircleShape)
-            .then(if (clear) Modifier.liquidGlass(strength = 0.85f, clear = true) else Modifier.background(background))
             .then(
-                if (clear) Modifier.border(BorderStroke(0.7.dp, glassRimBrush(0.7f)), CircleShape)
-                else Modifier,
+                if (isClear) {
+                    Modifier.glassContainer(
+                        corner = Theme.Glass.pill,
+                        strength = Theme.Glass.STRENGTH_THIN,
+                        elevation = 4.dp,
+                    )
+                } else {
+                    Modifier.glassContainer(
+                        corner = Theme.Glass.pill,
+                        fill = background,
+                        strength = Theme.Glass.STRENGTH_THIN,
+                        elevation = 4.dp,
+                    )
+                },
             )
             .glassPressable(onClick = onClick, pressedScale = 0.92f),
         contentAlignment = Alignment.Center,
@@ -213,14 +205,17 @@ fun Chip(
     val palette = Coda.colors
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(50))
             .then(
-                if (selected) Modifier.background(palette.accent)
-                else Modifier.liquidGlass(strength = 0.92f)
-            )
-            .then(
-                if (selected) Modifier
-                else Modifier.border(BorderStroke(0.8.dp, glassRimBrush()), RoundedCornerShape(50))
+                if (selected) Modifier.glassContainer(
+                    corner = Theme.Glass.pill,
+                    fill = palette.accent,
+                    strength = Theme.Glass.STRENGTH_THIN,
+                    elevation = 0.dp,
+                ) else Modifier.glassContainer(
+                    corner = Theme.Glass.pill,
+                    strength = Theme.Glass.STRENGTH_THIN,
+                    elevation = 2.dp,
+                ),
             )
             .glassPressable(
                 onClick = { onClick?.invoke() },
@@ -276,14 +271,15 @@ fun EmptyState(
 
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(50)
+    val shape = RoundedCornerShape(Theme.Glass.pill)
     Box(
         modifier = modifier
-            .clip(shape)
-            .background(Theme.accentGradient.let { Brush.linearGradient(it) })
-            // 主按钮是 tinted 玻璃：颜色自己带，但顶上仍有一道反光、边上一圈折光
-            .liquidGlass(strength = 0.5f, tint = Color.White)
-            .border(BorderStroke(0.8.dp, glassRimBrush(0.85f)), shape)
+            .glassContainer(
+                corner = Theme.Glass.pill,
+                fill = Coda.colors.accent,
+                strength = Theme.Glass.STRENGTH_THIN,
+                elevation = 8.dp,
+            )
             .glassPressable(onClick = onClick)
             .padding(horizontal = 22.dp, vertical = 11.dp),
     ) {
@@ -304,7 +300,7 @@ fun SongRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val palette = Coda.colors
-    val rowShape = RoundedCornerShape(12.dp)
+    val rowShape = RoundedCornerShape(Theme.Glass.row)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -312,10 +308,12 @@ fun SongRow(
             .then(
                 if (isCurrent) {
                     Modifier
-                        .padding(horizontal = 6.dp, vertical = 2.dp)
-                        .clip(rowShape)
-                        .liquidGlass(strength = 0.85f)
-                        .border(BorderStroke(0.7.dp, glassRimBrush(0.7f)), rowShape)
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                        .glassContainer(
+                            corner = Theme.Glass.row,
+                            strength = Theme.Glass.STRENGTH_THIN,
+                            elevation = 4.dp,
+                        )
                 } else Modifier,
             )
             .clickable(onClick = onPlay)
@@ -394,37 +392,39 @@ fun CoverCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     badge: String? = null,
-    corner: Dp = Theme.Radius.standard,
+    corner: Dp = Theme.Glass.card,
 ) {
     Column(
         modifier = modifier
             .width(Theme.Layout.cardSize)
-            .clickable(onClick = onClick),
+            .glassContainer(
+                corner = Theme.Glass.card,
+                strength = Theme.Glass.STRENGTH_THIN,
+                elevation = 12.dp,
+            )
+            .clickable(onClick = onClick)
+            .padding(8.dp),
     ) {
         Box {
             CoverImage(
                 url = coverUrl,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .clip(RoundedCornerShape(corner))
-                    // 封面本身就是一张玻璃卡：面上有一道光扫过，边上有一圈折光
-                    .glassGloss(),
-                corner = corner,
+                    .aspectRatio(1f),
+                corner = Theme.Glass.row,
                 placeholderSeed = title,
-            )
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .border(BorderStroke(0.8.dp, glassRimBrush(0.55f)), RoundedCornerShape(corner)),
             )
             if (badge != null) {
                 Box(
                     Modifier
                         .align(Alignment.TopEnd)
                         .padding(8.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.Black.copy(alpha = 0.45f))
+                        .glassContainer(
+                            corner = Theme.Glass.pill,
+                            fill = Color.Black.copy(alpha = 0.34f),
+                            strength = Theme.Glass.STRENGTH_THIN,
+                            elevation = 0.dp,
+                        )
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     Text(badge, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
@@ -432,24 +432,26 @@ fun CoverCard(
             }
         }
         Spacer(Modifier.height(8.dp))
-        Text(
-            text = title,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Coda.colors.text,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            lineHeight = 21.sp,
-        )
-        if (!subtitle.isNullOrBlank()) {
-            Spacer(Modifier.height(2.dp))
+        Column(Modifier.padding(horizontal = 4.dp)) {
             Text(
-                text = subtitle,
-                fontSize = 13.sp,
-                color = Coda.colors.secondary,
-                maxLines = 1,
+                text = title,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Coda.colors.text,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                lineHeight = 20.sp,
             )
+            if (!subtitle.isNullOrBlank()) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    fontSize = 12.sp,
+                    color = Coda.colors.secondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -458,16 +460,15 @@ fun CoverCard(
 @Composable
 fun SuggestionChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val palette = Coda.colors
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(Theme.Glass.control)
     Box(
         modifier = modifier
-            .clip(shape)
-            .background(
-                if (palette.isDark) Color(0xFF3A2325).copy(alpha = 0.85f)
-                else Color(0xFFFCE7E7).copy(alpha = 0.9f),
+            .glassContainer(
+                corner = Theme.Glass.control,
+                fill = palette.accentSoft,
+                strength = Theme.Glass.STRENGTH_THIN,
+                elevation = 6.dp,
             )
-            .liquidGlass(strength = 0.55f, tint = palette.accent)
-            .border(BorderStroke(0.7.dp, glassRimBrush(0.6f)), shape)
             .glassPressable(onClick = onClick, pressedScale = 0.95f)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {

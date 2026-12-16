@@ -44,6 +44,7 @@ import com.coda.music.ui.CodaState
 import com.coda.music.ui.icons.Icon
 import com.coda.music.ui.icons.Sf
 import com.coda.music.ui.theme.Coda
+import com.coda.music.ui.theme.Theme
 import kotlinx.coroutines.launch
 import com.coda.music.ui.components.liquidGlass
 import com.coda.music.ui.components.glassContainerColor
@@ -217,7 +218,7 @@ private fun IndexEntryRow(
             .fillMaxWidth()
             .padding(vertical = 3.dp)
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(rimCorner = 14.dp)
+            .liquidGlass(corner = Theme.Glass.row)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -263,7 +264,7 @@ private fun AddIndexRow(onClick: () -> Unit) {
             .fillMaxWidth()
             .padding(top = 6.dp)
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(rimCorner = 14.dp)
+            .liquidGlass(corner = Theme.Glass.row)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

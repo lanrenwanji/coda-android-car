@@ -57,10 +57,12 @@ import com.coda.music.ui.CodaState
 import com.coda.music.ui.Screen
 import com.coda.music.ui.components.CoverImage
 import com.coda.music.ui.components.formatCount
-import com.coda.music.ui.theme.Coda
+import com.coda.music.ui.theme.Coda
+import com.coda.music.ui.theme.Theme
 import kotlinx.coroutines.launch
 import com.coda.music.ui.components.GlassSheet
 import com.coda.music.ui.components.glassContainerColor
+import com.coda.music.ui.components.glassContainer
 
 private val sheetShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
 
@@ -224,8 +226,12 @@ fun PlaylistPickerSheet(state: CodaState, song: Song, onDismiss: () -> Unit) {
                 Box(
                     Modifier
                         .size(46.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(palette.accentSoft),
+                        .glassContainer(
+                            corner = Theme.Glass.control,
+                            fill = palette.accentSoft,
+                            strength = Theme.Glass.STRENGTH_THIN,
+                            elevation = 0.dp,
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Sf.plus, null, tint = palette.accent, modifier = Modifier.size(22.dp))
@@ -565,8 +571,12 @@ fun CommentsSheet(state: CodaState, song: Song, onDismiss: () -> Unit) {
                 Box(
                     Modifier
                         .size(38.dp)
-                        .clip(CircleShape)
-                        .background(palette.accent)
+                        .glassContainer(
+                            corner = Theme.Glass.pill,
+                            fill = palette.accent,
+                            strength = Theme.Glass.STRENGTH_THIN,
+                            elevation = 4.dp,
+                        )
                         .clickable {
                             if (draft.isNotBlank() && !sending) {
                                 sending = true
@@ -596,8 +606,12 @@ private fun SortChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val palette = Coda.colors
     Box(
         Modifier
-            .clip(RoundedCornerShape(50))
-            .background(if (selected) palette.accentSoft else palette.background)
+            .glassContainer(
+                corner = Theme.Glass.pill,
+                fill = if (selected) palette.accentSoft else null,
+                strength = Theme.Glass.STRENGTH_THIN,
+                elevation = 0.dp,
+            )
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 5.dp),
     ) {

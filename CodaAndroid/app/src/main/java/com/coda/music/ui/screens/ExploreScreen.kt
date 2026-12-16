@@ -59,6 +59,7 @@ import com.coda.music.ui.components.SongRow
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
 import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.glassContainer
 
 private data class ExploreData(
     val loading: Boolean = true,
@@ -158,8 +159,12 @@ fun ExploreScreen(state: CodaState, contentPadding: PaddingValues, onOpenSetting
                     items(history.take(8)) { keyword ->
                         Box(
                             Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(palette.accentSoft)
+                                .glassContainer(
+                                    corner = Theme.Glass.pill,
+                                    fill = palette.accentSoft,
+                                    strength = Theme.Glass.STRENGTH_THIN,
+                                    elevation = 0.dp,
+                                )
                                 .clickable {
                                     state.searchSeed = keyword
                                     state.push(Screen.Search)
@@ -321,7 +326,7 @@ fun SearchEntry(text: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .height(44.dp)
             .clip(RoundedCornerShape(12.dp))
-            .liquidGlass(rimCorner = 12.dp)
+            .liquidGlass(corner = Theme.Glass.row)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -436,9 +441,11 @@ private fun MacExplore(
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)
                     .height(44.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .liquidGlass(rimCorner = 10.dp)
-                    .border(0.5.dp, palette.text.copy(alpha = 0.06f), RoundedCornerShape(10.dp))
+                    .glassContainer(
+                        corner = Theme.Glass.row,
+                        strength = Theme.Glass.STRENGTH_THIN,
+                        elevation = 2.dp,
+                    )
                     .clickable {
                         state.searchSeed = null
                         state.push(Screen.Search)
@@ -466,8 +473,12 @@ private fun MacExplore(
                     history.take(5).forEach { keyword ->
                         Box(
                             Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(palette.accentSoft)
+                                .glassContainer(
+                                    corner = Theme.Glass.pill,
+                                    fill = palette.accentSoft,
+                                    strength = Theme.Glass.STRENGTH_THIN,
+                                    elevation = 0.dp,
+                                )
                                 .clickable {
                                     state.searchSeed = keyword
                                     state.push(Screen.Search)
