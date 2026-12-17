@@ -51,13 +51,15 @@ fun Modifier.liquidGlass(
     strength: Float = Theme.Glass.STRENGTH_CLEAR,
     corner: Dp = Theme.Glass.card,
     fill: Color? = null,
+    wallOverride: WallpaperImage? = null,
+    tintAlpha: Float? = null,
 ): Modifier {
     val palette = Coda.colors
     val dark = palette.isDark
     val k = strength.coerceIn(0.2f, 1.5f)
 
     val wallpaper = LocalLiquidWallpaper.current
-    val wallImage = if (wallpaper != null) {
+    val wallImage = wallOverride ?: if (wallpaper != null) {
         remember(wallpaper, wallpaper.size, dark) { wallpaper.imageFor(dark) }
     } else null
     // 没有壁纸的页面（正在播放等）也能用 tinted 材质：着色器不采样背景，这里只需要一张占位图。
@@ -90,7 +92,7 @@ fun Modifier.liquidGlass(
                 radiusPx = cornerPx,
                 dark = dark,
                 strength = k,
-                tint = if (dark) 0.55f else 0.54f,
+                tint = tintAlpha ?: if (dark) 0.55f else 0.54f,
                 dispersion = 0.12f,
                 density = densityPx,
                 wallOx = wallOx,

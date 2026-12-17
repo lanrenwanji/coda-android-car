@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -51,7 +52,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coda.music.AppContainer
+import com.coda.music.ui.components.ChromeBackdrop
+import com.coda.music.ui.components.LocalChromeBackdrop
 import com.coda.music.ui.components.LocalChromeClearance
+import com.coda.music.ui.components.captureBlurredBackdrop
 import com.coda.music.ui.components.FloatingChrome
 import com.coda.music.ui.components.GlassTabBar
 import com.coda.music.ui.components.LiquidWallpaperState
@@ -198,6 +202,45 @@ fun CodaRoot(container: AppContainer) {
         val clearance = chromeClearance(playback.song != null)
         // 壁纸坐标：每张玻璃卡片都按窗口坐标把壁纸重画一遍再放大，做出真正的背景折射。
         val wallpaperState = remember { LiquidWallpaperState() }
+        // 底栏液态玻璃的真实背景采样：软件渲染当前页面（临时隐藏玻璃面板）→ 高斯模糊 → 作为着色器背景。
+        val chromeBackdrop = remember { ChromeBackdrop() }
+        chromeBackdrop.dark = palette.isDark
+        val localView = androidx.compose.ui.platform.LocalView.current
+        LaunchedEffect(localView) {
+            // 每次真正上屏绘制（滚动、切页、换封面）都把底图标记为待更新；忽略自身更新引起的重绘。
+            var ignoreFrames = 2
+            val vto = localView.viewTreeObserver
+            val preDraw = android.view.ViewTreeObserver.OnPreDrawListener {
+                if (!chromeBackdrop.suppress) {
+                    if (ignoreFrames > 0) ignoreFrames-- else chromeBackdrop.dirty = true
+                }
+                true
+            }
+            vto.addOnPreDrawListener(preDraw)
+            try {
+                while (true) {
+                    delay(80)
+                    if (!chromeBackdrop.dirty) continue
+                    chromeBackdrop.dirty = false
+                    delay(70)
+                    val dark = chromeBackdrop.dark
+                    chromeBackdrop.suppress = true
+                    val img = try {
+                        captureBlurredBackdrop(localView, dark)
+                    } catch (_: Throwable) {
+                        null
+                    } finally {
+                        chromeBackdrop.suppress = false
+                    }
+                    if (img != null) {
+                        ignoreFrames = 3
+                        chromeBackdrop.image = img
+                    }
+                }
+            } finally {
+                runCatching { vto.removeOnPreDrawListener(preDraw) }
+            }
+        }
 
         BackHandler(enabled = state.loginSourceId != null || state.nowPlayingOpen || state.stack.isNotEmpty() || state.tab != IOSTab.HOME) {
             when {
@@ -228,6 +271,7 @@ fun CodaRoot(container: AppContainer) {
             androidx.compose.runtime.CompositionLocalProvider(
                 LocalWindowClass provides windowClass,
                 LocalLiquidWallpaper provides wallpaperState,
+                LocalChromeBackdrop provides chromeBackdrop,
                 LocalChromeClearance provides chromeInset,
             ) {
             // 壁纸底：由缓存的壁纸位图铺满窗口（和玻璃采样同一份像素），必须放在 provider 里面才能拿到图像
@@ -267,7 +311,11 @@ fun CodaRoot(container: AppContainer) {
                 Box(
                     Modifier
                         .then(contentWidth)
-                        .fillMaxHeight(),
+                        .fillMaxHeight()
+                        .drawWithContent {
+                            if (chromeBackdrop.suppress != true) chromeBackdrop.dirty = true
+                            drawContent()
+                        },
                 ) {
                     when (screen) {
                         null -> when (state.tab) {

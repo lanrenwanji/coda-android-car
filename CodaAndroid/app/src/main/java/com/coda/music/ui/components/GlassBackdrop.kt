@@ -1,23 +1,51 @@
 package com.coda.music.ui.components
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
+import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
+import kotlin.math.roundToInt
+
+/** 供底栏 / 播放条玻璃采样页面真实内容用的记录层。 */
+class ChromeBackdrop {
+    /** 抓图期间置 true，玻璃面板跳过绘制，抓到不含底栏的干净页面。 */
+    @Volatile
+    var suppress: Boolean = false
+    /** 页面重绘后置 true，抓图协程会防抖更新模糊底图。 */
+    @Volatile
+    var dirty: Boolean = true
+    @Volatile
+    var dark: Boolean = false
+    /** 全窗口尺寸的真实背景模糊图（含底栏身后的封面/文字色彩），供液态玻璃着色器折射。 */
+    var image by mutableStateOf<WallpaperImage?>(null)
+}
+
+val LocalChromeBackdrop = staticCompositionLocalOf<ChromeBackdrop?> { null }
 
 /** 页面滚动内容需要给悬浮底栏让出的底部留白。 */
 val LocalChromeClearance = staticCompositionLocalOf { 0.dp }
@@ -53,9 +81,9 @@ fun Modifier.selectionLens(corner: Dp): Modifier {
 }
 
 /**
- * 悬浮玻璃底栏 / 播放条：统一走 bilalgursen/liquid-glass 同一套折射材质
- * （[liquidGlass]），采样页面壁纸做边缘折射、色散彩边、顶部反光、内阴影与 rim 亮线，
- * 不再用整页截屏拉伸的假模糊。Android 9 / MuMu 上也能稳定渲染。
+ * 悬浮玻璃底栏 / 播放条：iOS 26 风格液态玻璃。
+ * 背景采样整窗真实内容（封面、文字色彩），先做高斯模糊再交给 [liquidGlass] 着色器做边缘折射、
+ * 色散彩边、镜面高光、内阴影与 rim 亮线；中心保留较高透明度，让身后内容透出来。
  */
 @Composable
 fun ChromeGlassSurface(
@@ -70,8 +98,14 @@ fun ChromeGlassSurface(
     val palette = Coda.colors
     val dark = palette.isDark
     val shape = RoundedCornerShape(corner)
+    val backdrop = LocalChromeBackdrop.current
+    val wall = backdrop?.image
     Box(
         modifier
+            // 抓图时整块玻璃（含子内容与阴影）不参与软件绘制，避免把自己拍进背景。
+            .drawWithContent {
+                if (backdrop?.suppress != true) drawContent()
+            }
             .shadow(
                 elevation = shadowElevation,
                 shape = shape,
@@ -80,9 +114,116 @@ fun ChromeGlassSurface(
                 spotColor = Color.Black.copy(alpha = if (dark) 0.34f else 0.12f),
             )
             .clip(shape)
-            .liquidGlass(strength = Theme.Glass.STRENGTH_CLEAR, corner = corner),
+            .liquidGlass(
+                strength = 1.25f,
+                corner = corner,
+                wallOverride = wall,
+                tintAlpha = if (dark) 0.50f else 0.44f,
+            ),
         contentAlignment = contentAlignment,
     ) {
+        // iOS 26 镜面高光：上半区柔和受光 + 顶部亮边。
+        Box(
+            Modifier
+                .matchParentSize()
+                .drawBehind {
+                    drawRoundRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = if (dark) 0.12f else 0.30f),
+                                Color.White.copy(alpha = if (dark) 0.03f else 0.06f),
+                                Color.Transparent,
+                            ),
+                            startY = 0f,
+                            endY = size.height * 0.78f,
+                        ),
+                    )
+                },
+        )
         content()
+    }
+}
+
+private fun blurPass(src: IntArray, w: Int, h: Int, radius: Int, horizontal: Boolean): IntArray {
+    val out = IntArray(src.size)
+    val len = if (horizontal) w else h
+    val lines = if (horizontal) h else w
+    val r = radius.coerceAtLeast(1)
+    for (line in 0 until lines) {
+        var sr = 0
+        var sg = 0
+        var sb = 0
+        for (i in -r..r) {
+            val idx = if (horizontal) line * w + i.coerceIn(0, len - 1) else i.coerceIn(0, len - 1) * w + line
+            val c = src[idx]
+            sr += (c shr 16) and 0xFF
+            sg += (c shr 8) and 0xFF
+            sb += c and 0xFF
+        }
+        val n = 2 * r + 1
+        for (i in 0 until len) {
+            val dst = if (horizontal) line * w + i else i * w + line
+            out[dst] = (0xFF shl 24) or ((sr / n) shl 16) or ((sg / n) shl 8) or (sb / n)
+            val outIdx = if (horizontal) line * w + (i - r).coerceIn(0, len - 1) else (i - r).coerceIn(0, len - 1) * w + line
+            val inIdx = if (horizontal) line * w + (i + r + 1).coerceIn(0, len - 1) else (i + r + 1).coerceIn(0, len - 1) * w + line
+            val co = src[outIdx]
+            val ci = src[inIdx]
+            sr += ((ci shr 16) and 0xFF) - ((co shr 16) and 0xFF)
+            sg += ((ci shr 8) and 0xFF) - ((co shr 8) and 0xFF)
+            sb += (ci and 0xFF) - (co and 0xFF)
+        }
+    }
+    return out
+}
+
+/** 把当前页面软件渲染成 320px 宽小图 → 双向高斯模糊 → 略提饱和度 → 放大回窗口尺寸作为玻璃背景采样源。 */
+fun captureBlurredBackdrop(view: View, dark: Boolean): WallpaperImage? {
+    val rw = view.width
+    val rh = view.height
+    if (rw < 32 || rh < 32) return null
+    val sw = 320
+    val sh = (sw.toFloat() * rh / rw).roundToInt().coerceAtLeast(2)
+    val small = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888)
+    try {
+        val c = Canvas(small)
+        c.scale(sw.toFloat() / rw, sh.toFloat() / rh)
+        view.draw(c)
+        val src = IntArray(sw * sh)
+        small.getPixels(src, 0, sw, 0, 0, sw, sh)
+        // 3 轮双向盒式模糊约等于一次高斯模糊，半径 7（≈全屏 42px），既柔和又保留封面色彩块。
+        var cur = src
+        repeat(3) {
+            cur = blurPass(cur, sw, sh, 7, horizontal = true)
+            cur = blurPass(cur, sw, sh, 7, horizontal = false)
+        }
+        // 轻微提高饱和度，让透出来的颜色像 iOS 液态玻璃一样鲜活而不发灰。
+        for (i in cur.indices) {
+            val c0 = cur[i]
+            val r0 = (c0 shr 16) and 0xFF
+            val g0 = (c0 shr 8) and 0xFF
+            val b0 = c0 and 0xFF
+            val lum = (r0 * 0.299f + g0 * 0.587f + b0 * 0.114f)
+            val sat = 1.10f
+            val r1 = (lum + (r0 - lum) * sat).roundToInt().coerceIn(0, 255)
+            val g1 = (lum + (g0 - lum) * sat).roundToInt().coerceIn(0, 255)
+            val b1 = (lum + (b0 - lum) * sat).roundToInt().coerceIn(0, 255)
+            cur[i] = (0xFF shl 24) or (r1 shl 16) or (g1 shl 8) or b1
+        }
+        val blurredSmall = Bitmap.createBitmap(cur, sw, sh, Bitmap.Config.ARGB_8888)
+        val full = Bitmap.createBitmap(rw, rh, Bitmap.Config.ARGB_8888)
+        try {
+            val fc = Canvas(full)
+            val p = Paint(Paint.FILTER_BITMAP_FLAG)
+            fc.drawBitmap(blurredSmall, null, Rect(0, 0, rw, rh), p)
+            val fullPix = IntArray(rw * rh)
+            full.getPixels(fullPix, 0, rw, 0, 0, rw, rh)
+            return WallpaperImage(full.asImageBitmap(), fullPix, rw, rh, dark)
+        } finally {
+            blurredSmall.recycle()
+        }
+    } catch (_: Throwable) {
+        return null
+    } finally {
+        small.recycle()
     }
 }
