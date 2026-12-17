@@ -1,4 +1,5 @@
 package com.coda.music.ui.screens
+import com.coda.music.ui.components.LocalChromeClearance
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -59,7 +60,7 @@ fun ListeningReportScreen(state: CodaState, onBack: () -> Unit) {
 
     LazyColumn(
         Modifier.fillMaxSize().background(Color.Transparent),
-        contentPadding = PaddingValues(bottom = 40.dp),
+        contentPadding = PaddingValues(bottom = 40.dp + LocalChromeClearance.current),
     ) {
         item { DetailTopBar("听歌报告", onBack = onBack) }
         item {

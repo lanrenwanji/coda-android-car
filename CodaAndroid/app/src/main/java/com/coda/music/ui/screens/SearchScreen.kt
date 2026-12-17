@@ -1,4 +1,5 @@
 package com.coda.music.ui.screens
+import com.coda.music.ui.components.LocalChromeClearance
 import androidx.compose.ui.focus.focusRequester
 
 import androidx.compose.foundation.background
@@ -394,7 +395,7 @@ private fun SearchSections(
     }
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 40.dp),
+        contentPadding = PaddingValues(bottom = 40.dp + LocalChromeClearance.current),
     ) {
         if (songs.isNotEmpty()) {
             item { SectionLink("单曲") }

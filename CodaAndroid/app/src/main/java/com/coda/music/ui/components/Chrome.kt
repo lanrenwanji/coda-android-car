@@ -179,7 +179,7 @@ fun GlassTabBar(
                         .then(
                             // 选中态是一枚 tinted 玻璃透镜（参考库 tinted 材质：accent 色铺满、棱边透回页面底色、
                             // 带顶部反光 / 内阴影带 / 折光边）。tinted 玻璃不采样背景，手机和车机通用。
-                            if (selected) Modifier.plainCard(corner = 23.dp, fill = palette.accentSoft) else Modifier,
+                            if (selected) Modifier.selectionLens(23.dp) else Modifier,
                         )
                         .clickable { onSelect(tab) },
                     contentAlignment = Alignment.Center,

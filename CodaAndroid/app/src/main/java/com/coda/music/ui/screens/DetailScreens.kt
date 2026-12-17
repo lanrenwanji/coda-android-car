@@ -1,4 +1,5 @@
 package com.coda.music.ui.screens
+import com.coda.music.ui.components.LocalChromeClearance
 import com.coda.music.ui.icons.SfSymbol
 import com.coda.music.ui.icons.Sf
 import com.coda.music.ui.icons.Icon
@@ -331,7 +332,7 @@ fun AlbumDetailScreen(state: CodaState, album: Album, onBack: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Color.Transparent)) {
         LazyColumn(
             Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 40.dp),
+            contentPadding = PaddingValues(bottom = 40.dp + LocalChromeClearance.current),
         ) {
             item {
                 MacBackBar(
@@ -447,7 +448,7 @@ fun ArtistDetailScreen(state: CodaState, artist: Artist, onBack: () -> Unit) {
     val current by state.container.player.state.collectAsState()
     val shown = detail?.artist ?: artist
     Box(Modifier.fillMaxSize().background(Color.Transparent)) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp + LocalChromeClearance.current)) {
             item { MacBackBar(onBack = onBack) }
             item {
                 Row(
@@ -579,7 +580,7 @@ fun PlaylistDetailScreen(state: CodaState, playlist: Playlist, onBack: () -> Uni
     val info = detail?.playlist ?: playlist
     val current by state.container.player.state.collectAsState()
     Box(Modifier.fillMaxSize().background(Color.Transparent)) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp + LocalChromeClearance.current)) {
             item {
                 MacBackBar(
                     onBack = onBack,
@@ -717,7 +718,7 @@ fun LocalPlaylistDetailScreen(state: CodaState, playlistId: String, onBack: () -
 
     Box(Modifier.fillMaxSize().background(Color.Transparent)) {
         CoverBackdrop(songs.firstOrNull()?.coverUrl)
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp + LocalChromeClearance.current)) {
             item { DetailTopBar("歌单", onBack = onBack) }
             item {
                 DetailHero(
@@ -863,7 +864,7 @@ fun CollectionScreen(
     val current by state.container.player.state.collectAsState()
     Box(Modifier.fillMaxSize().background(Color.Transparent)) {
         CoverBackdrop(coverUrl)
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp + LocalChromeClearance.current)) {
             item { DetailTopBar(title, onBack = onBack) }
             item {
                 DetailHero(
@@ -918,7 +919,7 @@ fun SceneFeedScreen(state: CodaState, title: String, mode: String, sceneId: Stri
                 CircularProgressIndicator(color = palette.accent, strokeWidth = 2.dp)
             }
         } else {
-            LazyColumn(contentPadding = PaddingValues(bottom = 30.dp)) {
+            LazyColumn(contentPadding = PaddingValues(bottom = 30.dp + LocalChromeClearance.current)) {
                 items(songs, key = { it.uid }) { song ->
                     SongRow(
                         song = song,

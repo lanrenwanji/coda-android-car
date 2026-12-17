@@ -588,8 +588,8 @@ private fun MacHome(
             return@LazyColumn
         }
 
-        // 大屏（iPad / mac / 车机）也有页面标题，和 iPhone 版保持同一套阅读顺序。
-        item(key = "mac-header") {
+        // 原版 mac 推荐页直接从封面雷达卡网格开始，不放大标题。
+        if (false) item(key = "mac-header") {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 24.dp),
                 verticalAlignment = Alignment.CenterVertically,

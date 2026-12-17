@@ -50,21 +50,7 @@ fun GlassSurface(
     elevation: Dp = 12.dp,
     content: @Composable () -> Unit,
 ) {
-    val palette = Coda.colors
-    val shape = RoundedCornerShape(corner)
-    val frosted = fill ?: if (palette.isDark) Color(0xFF1A1A1E) else Color(0xFFF7F7FA)
-    Box(
-        modifier = modifier
-            .shadow(
-                elevation = 5.dp,
-                shape = shape,
-                clip = false,
-                ambientColor = Color.Black.copy(alpha = 0.10f),
-                spotColor = Color.Black.copy(alpha = 0.12f),
-            )
-            .clip(shape)
-            .liquidGlass(strength = 0.25f, corner = corner, fill = frosted),
-    ) {
+    ChromeGlassSurface(modifier = modifier, corner = corner, shadowElevation = elevation) {
         content()
     }
 }

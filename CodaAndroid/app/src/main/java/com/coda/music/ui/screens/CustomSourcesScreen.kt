@@ -1,4 +1,5 @@
 package com.coda.music.ui.screens
+import com.coda.music.ui.components.LocalChromeClearance
 import com.coda.music.ui.icons.SfSymbol
 import com.coda.music.ui.icons.Sf
 import com.coda.music.ui.icons.Icon
@@ -111,7 +112,7 @@ fun CustomSourcesScreen(state: CodaState, onBack: () -> Unit) {
             }
         }
 
-        LazyColumn(contentPadding = PaddingValues(bottom = 40.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 40.dp + LocalChromeClearance.current)) {
             item {
                 Text(
                     "音源脚本（.js）由你导入，不随 App 提供。脚本加载后会声明自己支持哪些平台与最高音质；播放拿不到地址时，会按这里的顺序换源。",

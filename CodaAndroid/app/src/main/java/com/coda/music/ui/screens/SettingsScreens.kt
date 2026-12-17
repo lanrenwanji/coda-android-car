@@ -1,4 +1,5 @@
 package com.coda.music.ui.screens
+import com.coda.music.ui.components.LocalChromeClearance
 import com.coda.music.ui.icons.SfSymbol
 import com.coda.music.ui.icons.Sf
 import com.coda.music.ui.icons.Icon
@@ -98,7 +99,7 @@ fun SettingsScreen(state: CodaState, onBack: () -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize().background(Color.Transparent),
         state = listState,
-        contentPadding = PaddingValues(bottom = 40.dp),
+        contentPadding = PaddingValues(bottom = 40.dp + LocalChromeClearance.current),
     ) {
         item { DetailTopBar("设置", onBack = onBack) }
 
@@ -487,7 +488,7 @@ fun PluginsScreen(state: CodaState, onBack: () -> Unit) {
         DetailTopBar("插件", onBack = onBack)
         LazyColumn(
             state = rememberLazyListState(),
-            contentPadding = PaddingValues(bottom = 40.dp),
+            contentPadding = PaddingValues(bottom = 40.dp + LocalChromeClearance.current),
         ) {
             item {
                 Text(
@@ -765,7 +766,7 @@ fun PluginDetailScreen(state: CodaState, pluginId: String, onBack: () -> Unit) {
 
     LazyColumn(
         Modifier.fillMaxSize().background(Color.Transparent),
-        contentPadding = PaddingValues(bottom = 40.dp),
+        contentPadding = PaddingValues(bottom = 40.dp + LocalChromeClearance.current),
     ) {
         item { DetailTopBar(plugin.manifest.name, onBack = onBack) }
         item {
@@ -928,7 +929,7 @@ fun AboutScreen(state: CodaState, onBack: () -> Unit) {
     val palette = Coda.colors
     LazyColumn(
         Modifier.fillMaxSize().background(Color.Transparent),
-        contentPadding = PaddingValues(bottom = 40.dp),
+        contentPadding = PaddingValues(bottom = 40.dp + LocalChromeClearance.current),
     ) {
         item { DetailTopBar("关于", onBack = onBack) }
         item {
@@ -993,7 +994,7 @@ fun StorageScreen(state: CodaState, onBack: () -> Unit) {
 
     Column(Modifier.fillMaxSize().background(Color.Transparent)) {
         DetailTopBar("存储与下载", onBack = onBack)
-        LazyColumn(contentPadding = PaddingValues(bottom = 40.dp)) {
+        LazyColumn(contentPadding = PaddingValues(bottom = 40.dp + LocalChromeClearance.current)) {
             item { SectionLabel("下载") }
             item {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {

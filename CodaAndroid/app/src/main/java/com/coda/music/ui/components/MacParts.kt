@@ -84,7 +84,7 @@ fun MacSectionHeader(
             Icon(
                 Sf.chevron_right,
                 null,
-                tint = palette.tertiary,
+                tint = palette.accent,
                 modifier = Modifier.size(20.dp),
             )
         }

@@ -53,6 +53,7 @@ import com.coda.music.ui.components.PlatformMark
 import com.coda.music.ui.components.formatDuration
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.ChromeGlassSurface
 import com.coda.music.ui.components.plainCard
 import com.coda.music.ui.components.glassContainer
 import com.coda.music.ui.theme.Theme
@@ -66,7 +67,7 @@ import com.coda.music.ui.theme.Theme
  */
 
 private val SidebarWidth = 332.dp
-private val RowHeight = 34.dp
+private val RowHeight = 42.dp
 private val BarHeight = 64.dp
 
 @Composable
@@ -170,8 +171,33 @@ fun CarSidebar(state: CodaState, width: androidx.compose.ui.unit.Dp = SidebarWid
                 .padding(start = 14.dp, end = 14.dp, top = 2.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // 「推荐 / 探索 / 音乐库」由车机底部的悬浮玻璃导航条承担（见 CodaRoot 的 Desktop 分支），
-            // 侧栏只留「我的」与歌单，避免同一组入口出现两次。
+            // 原版侧栏第一组「音乐」：推荐 / 探索 / 账户，选中行灰色圆角底 + 红色图标。
+            SidebarSection(title = "音乐") {
+                SidebarRow(
+                    if (state.stack.isEmpty() && state.tab == IOSTab.HOME) Sf.house_fill else Sf.house,
+                    "推荐",
+                    selected = state.stack.isEmpty() && state.tab == IOSTab.HOME,
+                    accentIcon = true,
+                ) {
+                    state.tab = IOSTab.HOME
+                    state.popToRoot()
+                }
+                SidebarRow(
+                    Sf.compass,
+                    "探索",
+                    selected = state.stack.isEmpty() && state.tab == IOSTab.EXPLORE,
+                    accentIcon = true,
+                ) {
+                    state.tab = IOSTab.EXPLORE
+                    state.popToRoot()
+                }
+                SidebarRow(
+                    Sf.person_crop_circle,
+                    "账户",
+                    selected = state.stack.lastOrNull() == Screen.Settings,
+                    accentIcon = true,
+                ) { state.push(Screen.Settings) }
+            }
             SidebarSection(title = "我的") {
                 SidebarRow(Sf.heart_fill, "我喜欢的音乐", accentIcon = true) { state.push(Screen.LikedSongs) }
                 SidebarRow(Sf.arrow_down_circle, "已下载", accentIcon = true) { state.push(Screen.Downloads) }
@@ -325,22 +351,10 @@ fun CarPlayerBar(
     val carPill = compact
     val barRadius = if (carPill) 32.dp else 26.dp
     val barShape = RoundedCornerShape(barRadius)
-    Box(
-        modifier
-            .height(if (carPill) 64.dp else BarHeight)
-            .shadow(
-                elevation = 6.dp,
-                shape = barShape,
-                clip = false,
-                ambientColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.10f),
-                spotColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.12f),
-            )
-            .clip(barShape)
-            .liquidGlass(
-                strength = 0.25f,
-                corner = barRadius,
-                fill = if (palette.isDark) Color(0xFF1A1A1E) else Color(0xFFF7F7FA),
-            ),
+    ChromeGlassSurface(
+        modifier = modifier.height(if (carPill) 64.dp else BarHeight),
+        corner = barRadius,
+        shadowElevation = 12.dp,
     ) {
         Row(
             Modifier
@@ -537,42 +551,29 @@ fun CarUtilityBar(
     val palette = Coda.colors
     val song = playback.song
     val liked = song != null && state.container.library.isLiked(song)
-    val shape = RoundedCornerShape(32.dp)
-    Box(
-        modifier
-            .height(64.dp)
-            .shadow(
-                elevation = 6.dp,
-                shape = shape,
-                clip = false,
-                ambientColor = Color.Black.copy(alpha = 0.10f),
-                spotColor = Color.Black.copy(alpha = 0.12f),
-            )
-            .clip(shape)
-            .liquidGlass(
-                strength = 0.25f,
-                corner = Theme.Glass.dock,
-                fill = if (palette.isDark) Color(0xFF1A1A1E) else Color(0xFFF7F7FA),
-            ),
+    ChromeGlassSurface(
+        modifier = modifier.height(64.dp),
+        corner = Theme.Glass.dock,
+        shadowElevation = 12.dp,
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            Modifier.padding(horizontal = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 22.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             BarIcon(
                 if (liked) Sf.star_fill else Sf.star,
                 "收藏",
                 tint = if (liked) palette.accent else palette.text,
-                size = 22.dp,
+                size = 26.dp,
             ) { song?.let { state.container.library.toggleLike(it) } }
-            BarIcon(Sf.quote_bubble, "歌词", size = 20.dp) {
+            BarIcon(Sf.quote_bubble, "歌词", size = 24.dp) {
                 state.showLyrics = !state.showLyrics
                 if (song != null) state.nowPlayingOpen = true
             }
-            BarIcon(Sf.list_bullet, "播放列表", size = 20.dp) { state.showQueue = true }
-            BarIcon(Sf.ellipsis, "更多", size = 22.dp) { song?.let { state.songMenu = it } }
+            BarIcon(Sf.list_bullet, "播放列表", size = 24.dp) { state.showQueue = true }
+            BarIcon(Sf.ellipsis, "更多", size = 26.dp) { song?.let { state.songMenu = it } }
         }
     }
 }
@@ -614,10 +615,10 @@ private fun SidebarSection(
         if (title != null) {
             Text(
                 title,
-                fontSize = 17.sp,
+                fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = Coda.colors.text,
-                modifier = Modifier.padding(start = 12.dp, bottom = 2.dp),
+                modifier = Modifier.padding(start = 12.dp, bottom = 4.dp),
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) { content() }
@@ -648,11 +649,11 @@ private fun SidebarRow(
             icon,
             null,
             tint = if (accentIcon) palette.accent else palette.text.copy(alpha = 0.9f),
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(20.dp),
         )
         Text(
             title,
-            fontSize = 14.sp,
+            fontSize = 16.sp,
             color = palette.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
