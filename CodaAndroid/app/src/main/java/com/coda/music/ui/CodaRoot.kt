@@ -51,10 +51,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coda.music.AppContainer
-import com.coda.music.ui.components.ChromeBackdrop
-import com.coda.music.ui.components.LocalChromeBackdrop
 import com.coda.music.ui.components.LocalChromeClearance
-import com.coda.music.ui.components.captureBackdrop
 import com.coda.music.ui.components.FloatingChrome
 import com.coda.music.ui.components.GlassTabBar
 import com.coda.music.ui.components.LiquidWallpaperState
@@ -201,67 +198,6 @@ fun CodaRoot(container: AppContainer) {
         val clearance = chromeClearance(playback.song != null)
         // 壁纸坐标：每张玻璃卡片都按窗口坐标把壁纸重画一遍再放大，做出真正的背景折射。
         val wallpaperState = remember { LiquidWallpaperState() }
-        // 底栏玻璃的采样层：只录页面内容（不含底栏自己）。
-        val contentLayer = androidx.compose.ui.graphics.rememberGraphicsLayer()
-        val chromeBackdrop = remember { ChromeBackdrop(contentLayer) }
-        val localView = androidx.compose.ui.platform.LocalView.current
-        val localDensity = androidx.compose.ui.platform.LocalDensity.current
-        // RenderEffect 在部分车机/模拟器不生效，改为把页面软件渲染到 480px 小图，截底栏上方彩色内容带，
-        // 再两级降采样成 140px 模糊底图竖铺回玻璃后面，得到真实的背景色彩晕染。
-        LaunchedEffect(localView) {
-            val root = localView.rootView
-            while (true) {
-                delay(120)
-                if (!chromeBackdrop.dirty) continue
-                chromeBackdrop.dirty = false
-                val origin = chromeBackdrop.origin
-                val sz = chromeBackdrop.size
-                if (sz.width <= 0 || sz.height <= 0 || root.width <= 0 || root.height <= 0) continue
-                val barZone = with(localDensity) { 96.dp.roundToPx() }
-                val bandH = with(localDensity) { 200.dp.roundToPx() }
-                val left = origin.x.roundToInt().coerceIn(0, root.width - 1)
-                val top = origin.y.roundToInt().coerceIn(0, root.height - 1)
-                val right = (left + sz.width).coerceAtMost(root.width)
-                val bandBottom = (top + sz.height - barZone).coerceAtMost(root.height).coerceAtLeast(top + 8)
-                val bandTop = (bandBottom - bandH).coerceAtLeast(top)
-                if (right - left < 16 || bandBottom - bandTop < 16) continue
-                val sw = 480
-                val sh = (480f * root.height / root.width).roundToInt().coerceAtLeast(1)
-                val shot = runCatching {
-                    val b = android.graphics.Bitmap.createBitmap(sw, sh, android.graphics.Bitmap.Config.ARGB_8888)
-                    val c = android.graphics.Canvas(b)
-                    c.scale(sw.toFloat() / root.width, sh.toFloat() / root.height)
-                    localView.draw(c)
-                    b
-                }.getOrNull() ?: continue
-                val sx = shot.width.toFloat() / root.width
-                val sy = shot.height.toFloat() / root.height
-                val srcRect = android.graphics.Rect(
-                    (left * sx).toInt(),
-                    (bandTop * sy).toInt(),
-                    (right * sx).toInt(),
-                    (bandBottom * sy).toInt(),
-                )
-                if (srcRect.width() < 8 || srcRect.height() < 4) {
-                    shot.recycle()
-                    continue
-                }
-                val w = 140
-                val h = (w.toFloat() * srcRect.height() / srcRect.width()).toInt().coerceAtLeast(1)
-                val midW = w * 3
-                val midH = h * 3
-                val mid = android.graphics.Bitmap.createBitmap(midW, midH, android.graphics.Bitmap.Config.ARGB_8888)
-                val mc = android.graphics.Canvas(mid)
-                val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG or android.graphics.Paint.ANTI_ALIAS_FLAG)
-                mc.drawBitmap(shot, srcRect, android.graphics.Rect(0, 0, midW, midH), paint)
-                val small = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
-                val sc = android.graphics.Canvas(small)
-                sc.drawBitmap(mid, null, android.graphics.Rect(0, 0, w, h), paint)
-                shot.recycle()
-                mid.recycle()
-                chromeBackdrop.blurred = small.asImageBitmap()
-            }
-        }
 
         BackHandler(enabled = state.loginSourceId != null || state.nowPlayingOpen || state.stack.isNotEmpty() || state.tab != IOSTab.HOME) {
             when {
@@ -292,7 +228,6 @@ fun CodaRoot(container: AppContainer) {
             androidx.compose.runtime.CompositionLocalProvider(
                 LocalWindowClass provides windowClass,
                 LocalLiquidWallpaper provides wallpaperState,
-                LocalChromeBackdrop provides chromeBackdrop,
                 LocalChromeClearance provides chromeInset,
             ) {
             // 壁纸底：由缓存的壁纸位图铺满窗口（和玻璃采样同一份像素），必须放在 provider 里面才能拿到图像
@@ -332,8 +267,7 @@ fun CodaRoot(container: AppContainer) {
                 Box(
                     Modifier
                         .then(contentWidth)
-                        .fillMaxHeight()
-                        .captureBackdrop(chromeBackdrop),
+                        .fillMaxHeight(),
                 ) {
                     when (screen) {
                         null -> when (state.tab) {
