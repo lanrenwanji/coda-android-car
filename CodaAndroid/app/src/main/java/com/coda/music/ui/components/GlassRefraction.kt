@@ -87,47 +87,23 @@ object LiquidWallpaperRenderer {
         }
 
         if (dark) {
-            // 暗色：深海军蓝底上只有几团很淡的雾色光，不用高饱和彩虹
+            // 暗色：纯黑灰底，只有右上角一点点中性柔光，保持安静。
             gradientRect(
-                LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), intArrayOf(0xFF0A0E1A.toInt(), 0xFF121728.toInt(), 0xFF0B1120.toInt()), null, Shader.TileMode.CLAMP),
+                LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), intArrayOf(0xFF0B0B0D.toInt(), 0xFF121216.toInt(), 0xFF0B0B0D.toInt()), null, Shader.TileMode.CLAMP),
             )
-            disc(0.12f, 0.10f, d * 0.52f, 0x3B66D9, 0.34f)
-            disc(0.86f, 0.14f, d * 0.46f, 0x6A56C9, 0.28f)
-            disc(0.78f, 0.74f, d * 0.50f, 0xB44C7A, 0.24f)
-            disc(0.22f, 0.82f, d * 0.48f, 0x2C7EA6, 0.26f)
-            disc(0.94f, 0.88f, d * 0.38f, 0xC77A45, 0.20f)
-            bubble(0.30f, 0.28f, 0.160f, 0x8FA8E8, 0.16f)
-            bubble(0.72f, 0.42f, 0.180f, 0xA9C4FF, 0.14f)
-            bubble(0.48f, 0.74f, 0.200f, 0xFFFFFF, 0.10f)
-            bubble(0.86f, 0.66f, 0.140f, 0xFFD9C2, 0.12f)
+            disc(0.82f, 0.08f, d * 0.50f, 0x3A3A44, 0.30f)
+            disc(0.18f, 0.92f, d * 0.42f, 0x30303A, 0.22f)
         } else {
-            // 浅色：雾面淡紫蓝底，几团柔和的大色晕（低饱和），玻璃折边时仍能看出颜色的弯折
+            // 浅色：Apple 风格干净浅灰白底，右上角一层几乎看不见的暖色环境光。
             gradientRect(
                 LinearGradient(
                     0f, 0f, w.toFloat(), h.toFloat(),
-                    intArrayOf(0xFFF1F4FE.toInt(), 0xFFF7F1FB.toInt(), 0xFFF1F7FF.toInt(), 0xFFFDF4EC.toInt()),
+                    intArrayOf(0xFFFCFCFD.toInt(), 0xFFF7F7FA.toInt(), 0xFFF4F4F8.toInt()),
                     null, Shader.TileMode.CLAMP,
                 ),
             )
-            disc(0.14f, 0.10f, d * 0.52f, 0xAFC4FF, 0.34f)
-            disc(0.88f, 0.12f, d * 0.44f, 0xD8C8FF, 0.26f)
-            disc(0.78f, 0.72f, d * 0.48f, 0xFFC9DC, 0.28f)
-            disc(0.22f, 0.80f, d * 0.46f, 0xBFE0FF, 0.28f)
-            disc(0.50f, 0.46f, d * 0.42f, 0xFFFFFF, 0.30f)
-            disc(0.96f, 0.88f, d * 0.36f, 0xFFDCC2, 0.24f)
-            disc(0.04f, 0.46f, d * 0.34f, 0xD3DCFF, 0.24f)
-            // 左上角柔光
-            gradientRect(
-                LinearGradient(
-                    0f, 0f, w * 0.55f, h * 0.75f,
-                    intArrayOf(alpha(0xFFFFFF, 0.40f), alpha(0xFFFFFF, 0f)),
-                    null, Shader.TileMode.CLAMP,
-                ),
-            )
-            bubble(0.30f, 0.24f, 0.160f, 0xFFFFFF, 0.22f)
-            bubble(0.72f, 0.40f, 0.180f, 0xE6EEFF, 0.20f)
-            bubble(0.48f, 0.72f, 0.200f, 0xFFFFFF, 0.18f)
-            bubble(0.86f, 0.66f, 0.140f, 0xFFF0E2, 0.18f)
+            disc(0.86f, 0.06f, d * 0.46f, 0xECE8F5, 0.42f)
+            disc(0.12f, 0.94f, d * 0.40f, 0xE9EEF6, 0.34f)
         }
         paint.shader = null
         val pixels = IntArray(w * h)

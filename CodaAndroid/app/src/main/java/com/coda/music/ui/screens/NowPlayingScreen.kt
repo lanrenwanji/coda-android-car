@@ -1,4 +1,5 @@
 package com.coda.music.ui.screens
+import androidx.compose.ui.unit.dp
 import com.coda.music.ui.icons.SfSymbol
 import com.coda.music.ui.icons.Sf
 import com.coda.music.ui.icons.Icon
@@ -66,7 +67,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coda.music.data.model.PlayMode
 import com.coda.music.data.model.Quality
@@ -75,6 +75,7 @@ import com.coda.music.ui.CodaState
 import com.coda.music.ui.components.CoverImage
 import com.coda.music.ui.components.liquidGlass
 import com.coda.music.ui.components.glassContainer
+import com.coda.music.ui.components.plainCard
 import com.coda.music.ui.components.formatDuration
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
@@ -433,7 +434,10 @@ private fun GlassBar(
                 .fillMaxWidth()
                 .height(tubeHeight)
                 .align(Alignment.Center)
-                .liquidGlass(strength = Theme.Glass.STRENGTH_CLEAR, corner = tubeHeight / 2),
+                .plainCard(
+                    corner = tubeHeight / 2,
+                    fill = Color.White.copy(alpha = 0.20f),
+                ),
         ) {
             // 管里已经走过的液体
             Box(
@@ -476,12 +480,9 @@ private fun GlassBar(
                 .align(Alignment.CenterStart)
                 .offset { IntOffset((shown * widthPx - beadPx / 2f).roundToInt(), 0) }
                 .size(beadSize)
-                .glassContainer(
-                    corner = Theme.Glass.pill,
-                    fill = Color.White.copy(alpha = 0.92f),
-                    strength = Theme.Glass.STRENGTH_THIN,
-                    elevation = 4.dp,
-                ),
+                .shadow(3.dp, CircleShape)
+                .clip(CircleShape)
+                .background(Color.White),
         )
     }
 }
@@ -493,15 +494,7 @@ private fun IconAction(
     onClick: () -> Unit,
 ) {
     Box(
-        Modifier
-            .size(40.dp)
-            .glassContainer(
-                corner = Theme.Glass.pill,
-                fill = Color.White.copy(alpha = 0.10f),
-                strength = Theme.Glass.STRENGTH_THIN,
-                elevation = 0.dp,
-            )
-            .clickable(onClick = onClick),
+        Modifier.size(40.dp).clip(CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, label, tint = tint, modifier = Modifier.size(22.dp))
@@ -514,11 +507,9 @@ private fun QualityPill(quality: String, onPick: (String) -> Unit) {
     Box {
         Row(
             Modifier
-                .glassContainer(
+                .plainCard(
                     corner = Theme.Glass.pill,
-                    fill = Color(0xFF25252E),
-                    strength = Theme.Glass.STRENGTH_THIN,
-                    elevation = 0.dp,
+                    fill = Color.White.copy(alpha = 0.16f),
                 )
                 .clickable { expanded = true }
                 .padding(horizontal = 10.dp, vertical = 3.dp),
@@ -579,11 +570,20 @@ private fun TransportRow(state: CodaState, playback: PlaybackUiState) {
             PlayMode.REPEAT_ONE -> Sf.repeat_1
             PlayMode.SEQUENCE -> Sf.repeat
         }
-        IconAction(
-            modeIcon,
-            "播放模式",
-            tint = if (playback.mode == PlayMode.SEQUENCE) Color.White.copy(alpha = 0.72f) else Theme.accent,
-        ) { controller.cycleMode() }
+        Box(
+            Modifier
+                .size(40.dp)
+                .plainCard(corner = 10.dp, fill = Color.White.copy(alpha = 0.14f))
+                .clickable { controller.cycleMode() },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                modeIcon,
+                "播放模式",
+                tint = if (playback.mode == PlayMode.SEQUENCE) Color.White.copy(alpha = 0.85f) else Theme.accent,
+                modifier = Modifier.size(20.dp),
+            )
+        }
         Box(
             Modifier.size(52.dp).clip(CircleShape).clickable { controller.previous() },
             contentAlignment = Alignment.Center,
@@ -708,9 +708,9 @@ private fun FlowingBackdrop(coverUrl: String?) {
                 .background(
                     Brush.linearGradient(
                         colors = listOf(
-                            Color.Black.copy(alpha = 0.30f),
-                            Color(0xFF101014).copy(alpha = 0.44f + phase * 0.08f),
-                            Color.Black.copy(alpha = 0.36f),
+                            Color.Black.copy(alpha = 0.08f),
+                            Color(0xFF101014).copy(alpha = 0.18f + phase * 0.06f),
+                            Color.Black.copy(alpha = 0.12f),
                         ),
                         start = androidx.compose.ui.geometry.Offset(0f, 0f),
                         end = androidx.compose.ui.geometry.Offset(1400f * phase, 2400f),

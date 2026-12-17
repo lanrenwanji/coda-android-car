@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.height
 import com.coda.music.data.model.Album
 import com.coda.music.data.model.Artist
 import com.coda.music.data.model.Playlist
@@ -58,7 +57,7 @@ import com.coda.music.ui.components.SectionHeader
 import com.coda.music.ui.components.SongRow
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
-import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.plainCard
 import com.coda.music.ui.components.glassContainer
 
 private data class ExploreData(
@@ -326,7 +325,7 @@ fun SearchEntry(text: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .height(44.dp)
             .clip(RoundedCornerShape(12.dp))
-            .liquidGlass(corner = Theme.Glass.row)
+            .plainCard(corner = Theme.Radius.large)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -1,7 +1,9 @@
 package com.coda.music.ui.components
+import androidx.compose.ui.unit.dp
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -28,7 +30,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
 import kotlin.math.roundToInt
@@ -112,8 +113,34 @@ fun Modifier.liquidGlass(
 }
 
 /**
- * 统一的玻璃容器：投影 + 裁剪 + 液态玻璃材质，一步到位。
- * 所有卡片、列表行、按钮、弹层都经它或 [GlassSurface] 绘制，保证圆角/厚度/阴影一致。
+ * 干净的平面卡片（Apple / iOS 风格）：纯色表面 + 圆角，不用玻璃。
+ * 内容区（列表行、卡片、设置项、弹层）统一走这个，只有悬浮的底栏/侧栏/播放条才用液态玻璃。
+ */
+@Composable
+fun Modifier.plainCard(
+    corner: Dp = Theme.Radius.panel,
+    fill: Color? = null,
+    elevated: Boolean = false,
+): Modifier {
+    val palette = Coda.colors
+    val shape = RoundedCornerShape(corner)
+    val base = if (elevated) {
+        shadow(
+            elevation = 8.dp,
+            shape = shape,
+            clip = false,
+            ambientColor = Color.Black.copy(alpha = 0.07f),
+            spotColor = Color.Black.copy(alpha = 0.10f),
+        )
+    } else Modifier
+    return this
+        .then(base)
+        .clip(shape)
+        .background(fill ?: palette.surface)
+}
+
+/**
+ * 兼容旧调用：现在等同于 [plainCard]，不再给内容元素套玻璃。
  */
 @Composable
 fun Modifier.glassContainer(
@@ -121,22 +148,7 @@ fun Modifier.glassContainer(
     fill: Color? = null,
     strength: Float = Theme.Glass.STRENGTH_CLEAR,
     elevation: Dp = 12.dp,
-): Modifier {
-    val shape = RoundedCornerShape(corner)
-    val base = if (elevation > 0.dp) {
-        shadow(
-            elevation = elevation,
-            shape = shape,
-            clip = false,
-            ambientColor = Color.Black.copy(alpha = 0.16f),
-            spotColor = Color.Black.copy(alpha = 0.22f),
-        )
-    } else Modifier
-    return this
-        .then(base)
-        .clip(shape)
-        .liquidGlass(strength = strength, corner = corner, fill = fill)
-}
+): Modifier = plainCard(corner = corner, fill = fill, elevated = elevation >= 10.dp)
 
 /** 壁纸在窗口里的位置和大小：根节点填，玻璃卡片读。 */
 class LiquidWallpaperState {
@@ -183,9 +195,9 @@ fun Modifier.pageBackdrop(): Modifier {
             )
         } else {
             val base = if (dark) {
-                listOf(Color(0xFF0A0E1A), Color(0xFF121728), Color(0xFF0B1120))
+                listOf(Color(0xFF0B0B0D), Color(0xFF121216), Color(0xFF0B0B0D))
             } else {
-                listOf(Color(0xFFF1F4FE), Color(0xFFF7F1FB), Color(0xFFF1F7FF), Color(0xFFFDF4EC))
+                listOf(Color(0xFFFCFCFD), Color(0xFFF7F7FA), Color(0xFFF4F4F8))
             }
             drawRect(
                 brush = Brush.linearGradient(

@@ -61,7 +61,7 @@ import com.coda.music.ui.components.formatDuration
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
 import kotlinx.coroutines.launch
-import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.plainCard
 import com.coda.music.ui.components.glassContainer
 
 @Composable
@@ -114,7 +114,7 @@ private fun MacBackBar(
             Modifier
                 .size(34.dp)
                 .clip(CircleShape)
-                .liquidGlass()
+                .plainCard(corner = Theme.Radius.large)
                 .clickable(onClick = onBack),
             contentAlignment = Alignment.Center,
         ) {
@@ -127,7 +127,7 @@ private fun MacBackBar(
                     .weight(1f)
                     .height(34.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .liquidGlass(corner = Theme.Glass.row)
+                    .plainCard(corner = Theme.Radius.large)
                     .clickable { onSearch?.invoke() }
                     .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -178,7 +178,7 @@ private fun MacRoundButton(
         Modifier
             .size(38.dp)
             .clip(CircleShape)
-            .liquidGlass()
+            .plainCard(corner = Theme.Radius.large)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -281,7 +281,7 @@ private fun DetailHero(
                 Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .liquidGlass()
+                    .plainCard(corner = Theme.Radius.large)
                     .clickable(onClick = onShuffle),
                 contentAlignment = Alignment.Center,
             ) {
@@ -292,7 +292,7 @@ private fun DetailHero(
                 Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .liquidGlass()
+                    .plainCard(corner = Theme.Radius.large)
                     .clickable(onClick = onLike),
                 contentAlignment = Alignment.Center,
             ) {

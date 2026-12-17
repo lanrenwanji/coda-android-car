@@ -1,4 +1,5 @@
 package com.coda.music.ui.screens
+import androidx.compose.ui.unit.dp
 
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -53,7 +54,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coda.music.data.model.AuthChannel
 import com.coda.music.plugin.LoginQrSession

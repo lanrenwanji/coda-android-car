@@ -1,4 +1,5 @@
 package com.coda.music.ui.screens
+import androidx.compose.ui.focus.focusRequester
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -39,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
@@ -66,7 +66,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.plainCard
 
 private data class SearchResults(
     val loading: Boolean = false,
@@ -196,7 +196,7 @@ fun SearchScreen(state: CodaState, onBack: () -> Unit) {
                 .padding(horizontal = Theme.Spacing.phonePage)
                 .height(44.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .liquidGlass(strength = 0.95f)
+                .plainCard(corner = Theme.Radius.large)
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -341,7 +341,7 @@ private fun PlatformSegments(
             .fillMaxWidth()
             .padding(horizontal = Theme.Spacing.phonePage)
             .clip(RoundedCornerShape(50))
-            .liquidGlass(strength = 0.95f)
+            .plainCard(corner = Theme.Radius.large)
             .padding(3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -363,7 +363,7 @@ private fun androidx.compose.foundation.layout.RowScope.SegmentItem(
         Modifier
             .weight(1f)
             .clip(RoundedCornerShape(50))
-            .then(if (selected) Modifier.liquidGlass() else Modifier)
+            .then(if (selected) Modifier.plainCard(corner = Theme.Radius.large) else Modifier)
             .clickable(onClick = onClick)
             .padding(vertical = 7.dp),
         contentAlignment = Alignment.Center,

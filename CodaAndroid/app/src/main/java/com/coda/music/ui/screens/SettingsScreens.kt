@@ -60,7 +60,7 @@ import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
 import kotlinx.coroutines.launch
 import java.io.File
-import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.plainCard
 import com.coda.music.ui.components.glassContainerColor
 import com.coda.music.ui.components.glassContainer
 
@@ -348,7 +348,7 @@ private fun SettingsRow(spec: SettingsRowSpec) {
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(corner = Theme.Glass.row)
+            .plainCard(corner = Theme.Radius.large)
             .clickable(onClick = spec.onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -386,7 +386,7 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChang
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(corner = Theme.Glass.row)
+            .plainCard(corner = Theme.Radius.large)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -424,7 +424,7 @@ private fun PluginUpdateRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(corner = Theme.Glass.row)
+            .plainCard(corner = Theme.Radius.large)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -606,7 +606,7 @@ private fun AddSourceCard(
     Column(
         modifier
             .clip(RoundedCornerShape(Theme.Radius.panel))
-            .liquidGlass(corner = Theme.Glass.card)
+            .plainCard(corner = Theme.Radius.panel)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
@@ -638,7 +638,7 @@ private fun PluginRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(corner = Theme.Glass.row)
+            .plainCard(corner = Theme.Radius.large)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -686,7 +686,7 @@ private fun PluginActionRow(icon: SfSymbol, title: String, onClick: () -> Unit) 
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(corner = Theme.Glass.row)
+            .plainCard(corner = Theme.Radius.large)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -883,7 +883,7 @@ fun PluginDetailScreen(state: CodaState, pluginId: String, onBack: () -> Unit) {
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .liquidGlass(corner = Theme.Glass.row)
+                    .plainCard(corner = Theme.Radius.large)
                     .padding(12.dp)
                     .heightIn(min = 60.dp, max = 220.dp),
             ) {

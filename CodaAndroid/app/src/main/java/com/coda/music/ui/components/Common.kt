@@ -1,10 +1,8 @@
 package com.coda.music.ui.components
-import com.coda.music.ui.icons.SfSymbol
-import com.coda.music.ui.components.glassContainer
-import com.coda.music.ui.icons.Sf
-import com.coda.music.ui.components.glassContainer
-import com.coda.music.ui.icons.Icon
-import com.coda.music.ui.components.glassContainer
+import androidx.compose.ui.unit.dp
+import com.coda.music.ui.icons.SfSymbol
+import com.coda.music.ui.icons.Sf
+import com.coda.music.ui.icons.Icon
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -37,15 +35,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.coda.music.data.model.Song
-import com.coda.music.ui.components.glassContainer
-import com.coda.music.ui.theme.Coda
-import com.coda.music.ui.components.glassContainer
-import com.coda.music.ui.theme.Theme
-import com.coda.music.ui.components.glassContainer
+import com.coda.music.data.model.Song
+import com.coda.music.ui.theme.Coda
+import com.coda.music.ui.theme.Theme
+import com.coda.music.ui.components.liquidGlass
 
 @Composable
 fun GlassSurface(
@@ -55,13 +50,20 @@ fun GlassSurface(
     elevation: Dp = 12.dp,
     content: @Composable () -> Unit,
 ) {
+    val palette = Coda.colors
+    val shape = RoundedCornerShape(corner)
+    val frosted = fill ?: if (palette.isDark) Color(0xFF1A1A1E) else Color(0xFFF7F7FA)
     Box(
-        modifier = modifier.glassContainer(
-            corner = corner,
-            fill = fill,
-            strength = if (fill != null) Theme.Glass.STRENGTH_CLEAR else Theme.Glass.STRENGTH_CLEAR,
-            elevation = elevation,
-        ),
+        modifier = modifier
+            .shadow(
+                elevation = 5.dp,
+                shape = shape,
+                clip = false,
+                ambientColor = Color.Black.copy(alpha = 0.10f),
+                spotColor = Color.Black.copy(alpha = 0.12f),
+            )
+            .clip(shape)
+            .liquidGlass(strength = 0.25f, corner = corner, fill = frosted),
     ) {
         content()
     }
@@ -166,28 +168,20 @@ fun RoundIconButton(
     background: Color = Color.Transparent,
     iconSize: Dp = 20.dp,
 ) {
-    // 没有单独指定底色的圆钮，默认就是一块 clear 玻璃：淡淡一层 + 环形折光，
-    // 压在封面或毛玻璃上都像一片真的玻璃，而不是一个看不见的空按钮。
+    val palette = Coda.colors
     val isClear = background == Color.Transparent
     Box(
         modifier = modifier
             .size(size)
-            .then(
-                if (isClear) {
-                    Modifier.glassContainer(
-                        corner = Theme.Glass.pill,
-                        strength = Theme.Glass.STRENGTH_THIN,
-                        elevation = 4.dp,
-                    )
-                } else {
-                    Modifier.glassContainer(
-                        corner = Theme.Glass.pill,
-                        fill = background,
-                        strength = Theme.Glass.STRENGTH_THIN,
-                        elevation = 4.dp,
-                    )
-                },
+            .shadow(
+                elevation = 3.dp,
+                shape = CircleShape,
+                clip = false,
+                ambientColor = Color.Black.copy(alpha = 0.06f),
+                spotColor = Color.Black.copy(alpha = 0.08f),
             )
+            .clip(CircleShape)
+            .background(if (isClear) palette.surface else background)
             .glassPressable(onClick = onClick, pressedScale = 0.92f),
         contentAlignment = Alignment.Center,
     ) {
@@ -205,17 +199,10 @@ fun Chip(
     val palette = Coda.colors
     Box(
         modifier = modifier
-            .then(
-                if (selected) Modifier.glassContainer(
-                    corner = Theme.Glass.pill,
-                    fill = palette.accent,
-                    strength = Theme.Glass.STRENGTH_THIN,
-                    elevation = 0.dp,
-                ) else Modifier.glassContainer(
-                    corner = Theme.Glass.pill,
-                    strength = Theme.Glass.STRENGTH_THIN,
-                    elevation = 2.dp,
-                ),
+            .clip(RoundedCornerShape(Theme.Radius.standard))
+            .background(
+                if (selected) palette.accentSoft
+                else palette.text.copy(alpha = 0.06f),
             )
             .glassPressable(
                 onClick = { onClick?.invoke() },
@@ -228,7 +215,7 @@ fun Chip(
             text = text,
             fontSize = 13.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            color = if (selected) Color.White else palette.text,
+            color = if (selected) palette.accent else palette.text,
             maxLines = 1,
         )
     }
@@ -274,12 +261,8 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
     val shape = RoundedCornerShape(Theme.Glass.pill)
     Box(
         modifier = modifier
-            .glassContainer(
-                corner = Theme.Glass.pill,
-                fill = Coda.colors.accent,
-                strength = Theme.Glass.STRENGTH_THIN,
-                elevation = 8.dp,
-            )
+            .clip(shape)
+            .background(Coda.colors.accent)
             .glassPressable(onClick = onClick)
             .padding(horizontal = 22.dp, vertical = 11.dp),
     ) {
@@ -300,20 +283,16 @@ fun SongRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val palette = Coda.colors
-    val rowShape = RoundedCornerShape(Theme.Glass.row)
+    val rowShape = RoundedCornerShape(Theme.Radius.standard)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            // 正在放的那一行是整块玻璃，其余行保持通透，列表才不会变成一堵白墙
             .then(
                 if (isCurrent) {
                     Modifier
                         .padding(horizontal = 4.dp, vertical = 2.dp)
-                        .glassContainer(
-                            corner = Theme.Glass.row,
-                            strength = Theme.Glass.STRENGTH_THIN,
-                            elevation = 4.dp,
-                        )
+                        .clip(rowShape)
+                        .background(palette.accent.copy(alpha = 0.08f))
                 } else Modifier,
             )
             .clickable(onClick = onPlay)
@@ -394,16 +373,11 @@ fun CoverCard(
     badge: String? = null,
     corner: Dp = Theme.Glass.card,
 ) {
+    val palette = Coda.colors
     Column(
         modifier = modifier
             .width(Theme.Layout.cardSize)
-            .glassContainer(
-                corner = Theme.Glass.card,
-                strength = Theme.Glass.STRENGTH_THIN,
-                elevation = 12.dp,
-            )
-            .clickable(onClick = onClick)
-            .padding(8.dp),
+            .clickable(onClick = onClick),
     ) {
         Box {
             CoverImage(
@@ -411,20 +385,21 @@ fun CoverCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(1f),
-                corner = Theme.Glass.row,
+                corner = corner,
                 placeholderSeed = title,
+            )
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .border(0.5.dp, palette.text.copy(alpha = 0.08f), RoundedCornerShape(corner)),
             )
             if (badge != null) {
                 Box(
                     Modifier
                         .align(Alignment.TopEnd)
                         .padding(8.dp)
-                        .glassContainer(
-                            corner = Theme.Glass.pill,
-                            fill = Color.Black.copy(alpha = 0.34f),
-                            strength = Theme.Glass.STRENGTH_THIN,
-                            elevation = 0.dp,
-                        )
+                        .clip(RoundedCornerShape(Theme.Glass.pill))
+                        .background(Color.Black.copy(alpha = 0.45f))
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     Text(badge, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
@@ -432,22 +407,22 @@ fun CoverCard(
             }
         }
         Spacer(Modifier.height(8.dp))
-        Column(Modifier.padding(horizontal = 4.dp)) {
+        Column {
             Text(
                 text = title,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Coda.colors.text,
+                color = palette.text,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 lineHeight = 20.sp,
             )
             if (!subtitle.isNullOrBlank()) {
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(3.dp))
                 Text(
                     text = subtitle,
                     fontSize = 12.sp,
-                    color = Coda.colors.secondary,
+                    color = palette.secondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -463,14 +438,10 @@ fun SuggestionChip(text: String, onClick: () -> Unit, modifier: Modifier = Modif
     val shape = RoundedCornerShape(Theme.Glass.control)
     Box(
         modifier = modifier
-            .glassContainer(
-                corner = Theme.Glass.control,
-                fill = palette.accentSoft,
-                strength = Theme.Glass.STRENGTH_THIN,
-                elevation = 6.dp,
-            )
+            .clip(RoundedCornerShape(Theme.Glass.control))
+            .background(palette.accentSoft)
             .glassPressable(onClick = onClick, pressedScale = 0.95f)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 7.dp),
     ) {
         Text(
             text = text,

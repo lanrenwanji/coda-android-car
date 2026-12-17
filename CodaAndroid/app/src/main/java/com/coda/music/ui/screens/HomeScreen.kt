@@ -59,7 +59,7 @@ import com.coda.music.ui.components.formatDuration
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
 import kotlinx.coroutines.async
-import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.plainCard
 import com.coda.music.ui.components.glassContainer
 
 private data class HomeData(
@@ -214,7 +214,7 @@ fun HomeScreen(
                         Row(
                             Modifier
                                 .clip(CircleShape)
-                                .liquidGlass()
+                                .plainCard(corner = Theme.Radius.large)
                                 .clickable(onClick = onOpenPlugins)
                                 .padding(horizontal = 12.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -316,7 +316,7 @@ fun HomeScreen(
                         Row(
                             Modifier
                                 .clip(RoundedCornerShape(Theme.Radius.panel))
-                                .liquidGlass(corner = Theme.Glass.card)
+                                .plainCard(corner = Theme.Radius.panel)
                                 .clickable {
                                     state.push(Screen.SceneFeed(scene.title, scene.mode, scene.sceneId))
                                 }
@@ -612,7 +612,7 @@ private fun MacHome(
                     Modifier
                         .size(34.dp)
                         .clip(RoundedCornerShape(50))
-                        .liquidGlass()
+                        .plainCard(corner = Theme.Radius.large)
                         .clickable { onRefresh() },
                     contentAlignment = Alignment.Center,
                 ) {

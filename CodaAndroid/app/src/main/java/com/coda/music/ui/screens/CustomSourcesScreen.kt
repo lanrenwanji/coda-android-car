@@ -53,7 +53,7 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.plainCard
 import com.coda.music.ui.components.glassContainerColor
 
 /**
@@ -315,7 +315,7 @@ private fun SourceRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(corner = Theme.Glass.row)
+            .plainCard(corner = Theme.Radius.large)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -418,7 +418,7 @@ private fun ActionRow(
             .padding(horizontal = 16.dp, vertical = 3.dp)
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .liquidGlass(corner = Theme.Glass.row)
+            .plainCard(corner = Theme.Radius.large)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

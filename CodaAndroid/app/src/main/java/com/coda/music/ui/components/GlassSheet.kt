@@ -120,7 +120,7 @@ fun GlassSheet(
                         spotColor = Color.Black.copy(alpha = 0.30f),
                     )
                     .clip(shape)
-                    .liquidGlass(strength = Theme.Glass.STRENGTH_THICK, corner = Theme.Glass.panel)
+                    .background(Coda.colors.surface)
                     .navigationBarsPadding()
                     // 吃掉落在玻璃上的点击，别让它们穿到背后的遮罩把弹层关掉
                     .pointerInput(Unit) { detectTapGestures { } },

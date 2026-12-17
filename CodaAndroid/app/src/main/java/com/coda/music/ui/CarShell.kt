@@ -53,6 +53,7 @@ import com.coda.music.ui.components.PlatformMark
 import com.coda.music.ui.components.formatDuration
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.components.liquidGlass
+import com.coda.music.ui.components.plainCard
 import com.coda.music.ui.components.glassContainer
 import com.coda.music.ui.theme.Theme
 
@@ -85,7 +86,7 @@ fun CarSidebar(state: CodaState, width: androidx.compose.ui.unit.Dp = SidebarWid
         platformPlaylists = runCatching { source.userPlaylists() }.getOrDefault(emptyList())
     }
 
-    Box(Modifier.width(width).fillMaxHeight()) {
+    Box(Modifier.width(width).fillMaxHeight().background(palette.groupedBackground)) {
     Column(
         Modifier
             .fillMaxSize()
@@ -240,9 +241,10 @@ fun CarSidebar(state: CodaState, width: androidx.compose.ui.unit.Dp = SidebarWid
                 .align(Alignment.TopStart)
                 .padding(start = 10.dp, top = 58.dp)
                 .width(268.dp)
-                .shadow(18.dp, RoundedCornerShape(12.dp))
-                .clip(RoundedCornerShape(12.dp))
-                .liquidGlass(strength = 1.1f),
+                .shadow(14.dp, RoundedCornerShape(12.dp), clip = false,
+                    ambientColor = Color.Black.copy(alpha = 0.10f),
+                    spotColor = Color.Black.copy(alpha = 0.14f))
+                .plainCard(corner = 12.dp, fill = palette.surface),
         ) {
             platforms.forEach { source ->
                 SwitcherRow(
@@ -327,14 +329,18 @@ fun CarPlayerBar(
         modifier
             .height(if (carPill) 64.dp else BarHeight)
             .shadow(
-                elevation = 22.dp,
+                elevation = 6.dp,
                 shape = barShape,
                 clip = false,
-                ambientColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.22f),
-                spotColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.28f),
+                ambientColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.10f),
+                spotColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.12f),
             )
             .clip(barShape)
-            .liquidGlass(strength = 1.05f, corner = barRadius),
+            .liquidGlass(
+                strength = 0.25f,
+                corner = barRadius,
+                fill = if (palette.isDark) Color(0xFF1A1A1E) else Color(0xFFF7F7FA),
+            ),
     ) {
         Row(
             Modifier
@@ -536,14 +542,18 @@ fun CarUtilityBar(
         modifier
             .height(64.dp)
             .shadow(
-                elevation = 22.dp,
+                elevation = 6.dp,
                 shape = shape,
                 clip = false,
-                ambientColor = Color.Black.copy(alpha = 0.22f),
-                spotColor = Color.Black.copy(alpha = 0.28f),
+                ambientColor = Color.Black.copy(alpha = 0.10f),
+                spotColor = Color.Black.copy(alpha = 0.12f),
             )
             .clip(shape)
-            .liquidGlass(strength = 1.05f, corner = Theme.Glass.dock),
+            .liquidGlass(
+                strength = 0.25f,
+                corner = Theme.Glass.dock,
+                fill = if (palette.isDark) Color(0xFF1A1A1E) else Color(0xFFF7F7FA),
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Row(

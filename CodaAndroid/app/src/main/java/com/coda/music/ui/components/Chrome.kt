@@ -1,5 +1,6 @@
 package com.coda.music.ui.components
 import com.coda.music.ui.icons.SfSymbol
+import com.coda.music.ui.components.plainCard
 import com.coda.music.ui.icons.Sf
 import com.coda.music.ui.icons.Icon
 
@@ -91,14 +92,7 @@ fun MiniPlayerBar(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            RoundIconButton(
-                Sf.backward_fill,
-                "上一首",
-                onClick = onPrevious,
-                tint = palette.text,
-                size = 36.dp,
-                iconSize = 22.dp,
-            )
+            MiniTransportIcon(Sf.backward_fill, "上一首", onClick = onPrevious)
             Box(
                 Modifier
                     .size(36.dp)
@@ -113,14 +107,7 @@ fun MiniPlayerBar(
                     modifier = Modifier.size(26.dp),
                 )
             }
-            RoundIconButton(
-                Sf.forward_fill,
-                "下一首",
-                onClick = onNext,
-                tint = palette.text,
-                size = 36.dp,
-                iconSize = 22.dp,
-            )
+            MiniTransportIcon(Sf.forward_fill, "下一首", onClick = onNext)
             Spacer(Modifier.width(4.dp))
         }
         // 播放进度：贴在胶囊最底边的一条发丝线，跟着声音走
@@ -145,6 +132,17 @@ fun MiniPlayerBar(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun MiniTransportIcon(icon: SfSymbol, label: String, onClick: () -> Unit) {
+    val palette = Coda.colors
+    Box(
+        Modifier.size(36.dp).clip(CircleShape).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = label, tint = palette.text, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -181,7 +179,7 @@ fun GlassTabBar(
                         .then(
                             // 选中态是一枚 tinted 玻璃透镜（参考库 tinted 材质：accent 色铺满、棱边透回页面底色、
                             // 带顶部反光 / 内阴影带 / 折光边）。tinted 玻璃不采样背景，手机和车机通用。
-                            if (selected) Modifier.liquidGlass(strength = 1.15f, fill = palette.accentSoft) else Modifier,
+                            if (selected) Modifier.plainCard(corner = 23.dp, fill = palette.accentSoft) else Modifier,
                         )
                         .clickable { onSelect(tab) },
                     contentAlignment = Alignment.Center,
