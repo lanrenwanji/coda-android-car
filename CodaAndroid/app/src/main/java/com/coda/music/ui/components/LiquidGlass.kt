@@ -53,10 +53,12 @@ fun Modifier.liquidGlass(
     fill: Color? = null,
     wallOverride: WallpaperImage? = null,
     tintAlpha: Float? = null,
+    dispersion: Float = 0.12f,
+    refractionMul: Float = 1f,
 ): Modifier {
     val palette = Coda.colors
     val dark = palette.isDark
-    val k = strength.coerceIn(0.2f, 1.5f)
+    val k = strength.coerceIn(0.2f, 2.2f)
 
     val wallpaper = LocalLiquidWallpaper.current
     val wallImage = wallOverride ?: if (wallpaper != null) {
@@ -93,7 +95,8 @@ fun Modifier.liquidGlass(
                 dark = dark,
                 strength = k,
                 tint = tintAlpha ?: if (dark) 0.55f else 0.54f,
-                dispersion = 0.12f,
+                dispersion = dispersion,
+                refractionMul = refractionMul,
                 density = densityPx,
                 wallOx = wallOx,
                 wallOy = wallOy,

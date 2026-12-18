@@ -4,6 +4,19 @@
 
 上游：https://github.com/Wow-CaiCai/Coda （Swift / SwiftUI，AGPL-3.0）。本仓库是独立重写的 Android 实现，**不含**上游源码副本。
 
+## 界面截图
+
+**车机 · 1920×720**
+
+![车机 1920×720 首页](docs/screenshots/car-1920x720.png)
+
+<table>
+<tr>
+<td align="center" width="55%"><img src="docs/screenshots/tablet-1600x2560.png" width="360" alt="平板 1600×2560 首页"><br><b>平板 · 1600×2560</b></td>
+<td align="center" width="45%"><img src="docs/screenshots/phone-1080x2400.png" width="260" alt="手机 1080×2400 首页"><br><b>手机 · 1080×2400</b></td>
+</tr>
+</table>
+
 ## 运行形态
 
 | 项 | 值 |
@@ -100,7 +113,7 @@ CodaAndroid/app/build/outputs/apk/debug/app-debug.apk
 ## 仓库与分发约定
 
 - 仓库只放 Android 工程源码（`CodaAndroid/`）、图标资源与文档。
-- **不入库**：插件安装包（`*.codaplugin`）、LX 音乐源脚本（`lx_sources/`、`*.lx.js`）、示例插件、APK/IPA 等构建产物、`dist/`、上游源码副本、截图与调试产物。
+- **不入库**：插件安装包（`*.codaplugin`）、LX 音乐源脚本（`lx_sources/`、`*.lx.js`）、示例插件、APK/IPA 等构建产物、`dist/`、上游源码副本、调试截图与中间产物（`docs/screenshots/` 下的文档配图除外）。
 - **不入库**：签名密钥、证书、口令、Token、`local.properties`，以及任何个人账号信息与本机绝对路径。
 - 分发 APK 时同样不带插件包与音源脚本，避免把第三方内容随包扩散；插件与源由用户在应用内自行添加。
 - 本仓库不收集任何用户数据；登录态 Cookie 只保存在设备本地，卸载即清。

@@ -115,10 +115,12 @@ fun ChromeGlassSurface(
             )
             .clip(shape)
             .liquidGlass(
-                strength = 1.25f,
+                strength = 1.9f,
                 corner = corner,
                 wallOverride = wall,
-                tintAlpha = if (dark) 0.50f else 0.44f,
+                tintAlpha = if (dark) 0.26f else 0.20f,
+                dispersion = 0.30f,
+                refractionMul = 2.4f,
             ),
         contentAlignment = contentAlignment,
     ) {
@@ -127,16 +129,44 @@ fun ChromeGlassSurface(
             Modifier
                 .matchParentSize()
                 .drawBehind {
+                    // 顶部柔和受光
                     drawRoundRect(
                         brush = Brush.verticalGradient(
                             colors = listOf(
-                                Color.White.copy(alpha = if (dark) 0.12f else 0.30f),
-                                Color.White.copy(alpha = if (dark) 0.03f else 0.06f),
+                                Color.White.copy(alpha = if (dark) 0.16f else 0.34f),
+                                Color.White.copy(alpha = if (dark) 0.02f else 0.05f),
                                 Color.Transparent,
                             ),
                             startY = 0f,
-                            endY = size.height * 0.78f,
+                            endY = size.height * 0.70f,
                         ),
+                    )
+                    // 斜向镜面高光带，模拟液态玻璃表面的流动反光
+                    drawRoundRect(
+                        brush = Brush.linearGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = if (dark) 0.10f else 0.24f),
+                                Color.White.copy(alpha = if (dark) 0.02f else 0.06f),
+                                Color.Transparent,
+                                Color.White.copy(alpha = if (dark) 0.05f else 0.14f),
+                            ),
+                            start = Offset(0f, 0f),
+                            end = Offset(size.width, size.height * 1.1f),
+                        ),
+                    )
+                    // 顶部贴边亮线：iOS 液态玻璃最明显的棱边高光
+                    drawRoundRect(
+                        brush = Brush.horizontalGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = if (dark) 0.35f else 0.95f),
+                                Color.White.copy(alpha = if (dark) 0.10f else 0.40f),
+                                Color.White.copy(alpha = if (dark) 0.45f else 1.0f),
+                            ),
+                        ),
+                        topLeft = Offset(1.5f, 1.5f),
+                        size = androidx.compose.ui.geometry.Size(size.width - 3f, size.height - 3f),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(corner.toPx() - 1f, corner.toPx() - 1f),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.4.dp.toPx()),
                     )
                 },
         )
@@ -181,7 +211,7 @@ fun captureBlurredBackdrop(view: View, dark: Boolean): WallpaperImage? {
     val rw = view.width
     val rh = view.height
     if (rw < 32 || rh < 32) return null
-    val sw = 320
+    val sw = 384
     val sh = (sw.toFloat() * rh / rw).roundToInt().coerceAtLeast(2)
     val small = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888)
     try {
@@ -190,11 +220,11 @@ fun captureBlurredBackdrop(view: View, dark: Boolean): WallpaperImage? {
         view.draw(c)
         val src = IntArray(sw * sh)
         small.getPixels(src, 0, sw, 0, 0, sw, sh)
-        // 3 轮双向盒式模糊约等于一次高斯模糊，半径 7（≈全屏 42px），既柔和又保留封面色彩块。
+        // 液态玻璃要透出清晰内容供棱边折射：轻度模糊（约全屏 6px），保留封面轮廓和文字色块。
         var cur = src
-        repeat(3) {
-            cur = blurPass(cur, sw, sh, 7, horizontal = true)
-            cur = blurPass(cur, sw, sh, 7, horizontal = false)
+        repeat(2) {
+            cur = blurPass(cur, sw, sh, 1, horizontal = true)
+            cur = blurPass(cur, sw, sh, 1, horizontal = false)
         }
         // 轻微提高饱和度，让透出来的颜色像 iOS 液态玻璃一样鲜活而不发灰。
         for (i in cur.indices) {
@@ -203,7 +233,7 @@ fun captureBlurredBackdrop(view: View, dark: Boolean): WallpaperImage? {
             val g0 = (c0 shr 8) and 0xFF
             val b0 = c0 and 0xFF
             val lum = (r0 * 0.299f + g0 * 0.587f + b0 * 0.114f)
-            val sat = 1.10f
+            val sat = 1.06f
             val r1 = (lum + (r0 - lum) * sat).roundToInt().coerceIn(0, 255)
             val g1 = (lum + (g0 - lum) * sat).roundToInt().coerceIn(0, 255)
             val b1 = (lum + (b0 - lum) * sat).roundToInt().coerceIn(0, 255)

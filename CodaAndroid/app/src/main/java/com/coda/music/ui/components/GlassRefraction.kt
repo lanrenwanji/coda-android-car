@@ -163,7 +163,7 @@ object LiquidGlassShader {
         val scale = h / 120f
         val refract = 44f * scale * refractionMul.coerceIn(0.2f, 2f)
         val bevel = max(2f, if (isPill) 0.42f * h else min(0.42f * h, r * 1.2f))
-        val band = 0.35f * bevel
+        val band = 0.72f * bevel
         val bendCurve = 1.6f
         val split = dispersion.coerceAtLeast(0f) * 0.35f
         val inner = 0.1f * strength
@@ -403,8 +403,9 @@ class GlassBitmapCache {
         val strength: Float,
         val tint: Float,
         val dispersion: Float,
+        val refractionMul: Float,
         val density: Float,
-        val fillRgb: Int,
+        val fillRgb: Int = -1,
     )
 
     fun obtain(
@@ -422,12 +423,13 @@ class GlassBitmapCache {
         wallOx: Float = 0f,
         wallOy: Float = 0f,
         fillRgb: Int = -1,
+        refractionMul: Float = 1f,
     ): ImageBitmap? {
         if (wPx < 2 || hPx < 2) return null
         // 位置量化到 8px 网格：滚动时少重算，肉眼几乎看不出位移
         val qox = ((ox / 8f).toInt()) * 8
         val qoy = ((oy / 8f).toInt()) * 8
-        val k = RenderKey(wall, qox, qoy, wPx, hPx, radiusPx, dark, strength, tint, dispersion, density, fillRgb)
+        val k = RenderKey(wall, qox, qoy, wPx, hPx, radiusPx, dark, strength, tint, dispersion, refractionMul, density, fillRgb)
         val cached = bitmap
         if (k == key && cached != null) return cached
 
@@ -446,7 +448,7 @@ class GlassBitmapCache {
             strength = strength,
             tintAlpha = tint,
             dispersion = dispersion,
-            refractionMul = 1f,
+            refractionMul = refractionMul,
             density = density,
             wallOx = wallOx,
             wallOy = wallOy,

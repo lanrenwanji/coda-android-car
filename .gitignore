@@ -24,6 +24,8 @@ $dst/
 .DS_Store
 
 screenshots/
+!docs/screenshots/
+!docs/screenshots/**
 probe.txt
 
 coda_push.bundle
