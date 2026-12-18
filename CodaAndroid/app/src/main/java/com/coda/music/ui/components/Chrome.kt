@@ -184,8 +184,9 @@ fun GlassTabBar(
                         .clickable { onSelect(tab) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    // 参考两版截图：选中项是「淡红 tinted 玻璃底 + 红色图标/文字」，未选中为深灰。
-                    val selectedInk = if (selected) palette.accent else palette.secondary
+                    // 选中项是红色图标/文字 + 灰色药丸底；未选中项使用正文高对比墨色，
+                    // 保证在彩色封面透上来的液态玻璃上也能一眼看清。
+                    val selectedInk = if (selected) palette.accent else palette.text
                     // 图标字形本身带上下留白，直接把内容盒居中会让图标与文字整体偏上，
                     // 这里补 1.5dp 让视觉重心落在胶囊正中。
                     Column(
@@ -202,7 +203,7 @@ fun GlassTabBar(
                         Text(
                             tab.title,
                             fontSize = 10.sp,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                             color = selectedInk,
                         )
                     }

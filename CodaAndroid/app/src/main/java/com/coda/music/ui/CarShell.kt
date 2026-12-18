@@ -395,7 +395,7 @@ fun CarPlayerBar(
                         }
                     } ?: "Coda",
                     fontSize = 12.sp,
-                    color = palette.secondary,
+                    color = palette.text.copy(alpha = 0.72f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

@@ -118,7 +118,7 @@ fun ChromeGlassSurface(
                 strength = 1.9f,
                 corner = corner,
                 wallOverride = wall,
-                tintAlpha = if (dark) 0.26f else 0.20f,
+                tintAlpha = if (dark) 0.30f else 0.26f,
                 dispersion = 0.30f,
                 refractionMul = 2.4f,
             ),
