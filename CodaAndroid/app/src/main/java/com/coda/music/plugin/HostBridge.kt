@@ -2,22 +2,29 @@ package com.coda.music.plugin
 
 import android.content.Context
 import android.content.Intent
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
+import android.provider.OpenableColumns
 import android.util.Base64
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Headers
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 import java.net.URI
 import java.net.URLEncoder
 import java.math.BigInteger
@@ -292,7 +299,106 @@ class HostBridge(
         "net.fetch" -> netFetch(args)
         // 需要网页验证的登录：交给界面开一个隔离 WebView，用户关掉后把 cookie 交回插件。
         "ui.openWebSession" -> openWebSession(args)
+        "files.pick" -> pickFile(args)
+        "files.describe" -> describeFile(args)
+        "files.read" -> readFile(args)
         else -> throw PluginError("unsupported", "未知的宿主异步调用 $name")
+    }
+
+    private val pickedFiles = ConcurrentHashMap<String, Uri>()
+    private val fileHandleSeq = AtomicLong(0)
+
+    private suspend fun pickFile(args: JSONObject): Any? {
+        val types = args.optJSONArray("types")?.let { arr ->
+            (0 until arr.length()).mapNotNull { arr.optString(it).takeIf { s -> s.isNotBlank() } }
+        }.orEmpty()
+        val request = FilePickBus.request(types)
+        val uri = withTimeoutOrNull(120_000L) { request.result.await() }
+        if (uri == null) {
+            FilePickBus.complete(null)
+            return null
+        }
+        runCatching {
+            context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val handle = "file-${fileHandleSeq.incrementAndGet()}"
+        if (pickedFiles.size > 32) pickedFiles.clear()
+        pickedFiles[handle] = uri
+        return handle
+    }
+
+    private fun fileUri(handle: String): Uri =
+        pickedFiles[handle] ?: throw PluginError("file", "文件句柄已失效，请重新选择文件")
+
+    private suspend fun describeFile(args: JSONObject): Any? {
+        val uri = fileUri(args.optString("handle"))
+        return kotlinx.coroutines.withContext(Dispatchers.IO) {
+            var name = uri.lastPathSegment?.substringAfterLast('/') ?: "file"
+            var size = -1L
+            runCatching {
+                context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                        if (nameIndex >= 0) name = cursor.getString(nameIndex) ?: name
+                        val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+                        if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) size = cursor.getLong(sizeIndex)
+                    }
+                }
+            }
+            val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: ByteArray(0)
+            if (size < 0) size = bytes.size.toLong()
+            val digest = MessageDigest.getInstance("MD5").digest(bytes)
+            val ext = name.substringAfterLast('.', "").lowercase()
+            val audioExts = setOf("mp3", "flac", "m4a", "aac", "wav", "ogg", "opus", "ape", "wma", "alac")
+            val result = JSONObject()
+                .put("name", name)
+                .put("extension", ext)
+                .put("size", size)
+                .put("md5", digest.joinToString("") { "%02x".format(it) })
+                .put("isAudio", ext in audioExts)
+            if (ext in audioExts) {
+                runCatching {
+                    val mmr = MediaMetadataRetriever()
+                    try {
+                        mmr.setDataSource(context, uri)
+                        mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE)?.takeIf { it.isNotBlank() }?.let { result.put("title", it) }
+                        mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST)?.takeIf { it.isNotBlank() }?.let { result.put("artist", it) }
+                        mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM)?.takeIf { it.isNotBlank() }?.let { result.put("album", it) }
+                        mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull()?.let { result.put("durationMs", it) }
+                    } finally {
+                        runCatching { mmr.release() }
+                    }
+                }
+            }
+            result
+        }
+    }
+
+    private suspend fun readFile(args: JSONObject): Any? {
+        val uri = fileUri(args.optString("handle"))
+        val offset = args.optLong("offset", 0L).coerceAtLeast(0L)
+        val length = args.optLong("length", 4L * 1024 * 1024)
+            .takeIf { it > 0 }?.coerceAtMost(16L * 1024 * 1024) ?: (4L * 1024 * 1024)
+        return kotlinx.coroutines.withContext(Dispatchers.IO) {
+            val out = ByteArrayOutputStream()
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                var skipped = 0L
+                while (skipped < offset) {
+                    val s = input.skip(offset - skipped)
+                    if (s <= 0) break
+                    skipped += s
+                }
+                val buffer = ByteArray(64 * 1024)
+                var remaining = length
+                while (remaining > 0) {
+                    val count = input.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
+                    if (count <= 0) break
+                    out.write(buffer, 0, count)
+                    remaining -= count
+                }
+            } ?: throw PluginError("file", "读取文件失败")
+            Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
+        }
     }
 
     private suspend fun openWebSession(args: JSONObject): Any? {
@@ -341,6 +447,26 @@ class HostBridge(
             ?.toMediaTypeOrNull()
 
         var body: okhttp3.RequestBody? = null
+        args.optJSONArray("multipart")?.let { parts ->
+            if (body == null && method.isBlank()) method = "POST"
+            if (parts.length() > 0) {
+                val builder = MultipartBody.Builder().setType(MultipartBody.FORM)
+                for (i in 0 until parts.length()) {
+                    val field = parts.optJSONObject(i) ?: continue
+                    val name = field.optString("name")
+                    val value = readBytes(field.opt("value"))
+                    val filename = field.optString("filename").takeIf { it.isNotBlank() }
+                    val contentType = field.optString("contentType").takeIf { it.isNotBlank() }?.toMediaTypeOrNull()
+                    if (filename != null) {
+                        builder.addFormDataPart(name, filename, value.toRequestBody(contentType))
+                    } else {
+                        builder.addFormDataPart(name, String(value, Charsets.UTF_8))
+                    }
+                }
+                body = builder.build()
+                if (method.isBlank()) method = "POST"
+            }
+        }
         if (args.opt("json") != null && args.opt("json") != JSONObject.NULL) {
             body = args.opt("json").toString().toRequestBody(explicitType ?: "application/json; charset=utf-8".toMediaTypeOrNull())
             if (method.isBlank()) method = "POST"

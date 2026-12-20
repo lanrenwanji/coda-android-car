@@ -24,9 +24,10 @@ class CodaApp : Application() {
     }
 
     companion object {
-        const val VERSION_NAME = "1.0.0"
+        const val VERSION_NAME = "1.0.10"
         lateinit var instance: CodaApp
             private set
         val container: AppContainer get() = instance.container
     }
 }
+

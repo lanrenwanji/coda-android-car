@@ -185,7 +185,8 @@ fun CodaRoot(container: AppContainer) {
     CodaTheme {
         // 界面缩放：dp 与 sp 一起放大，车机远距离观看时整体变大。
         val uiSettings by container.library.settings.collectAsState()
-        val uiScale = uiSettings.uiScale.coerceIn(0.75f, 1.3f)
+        // 界面缩放：新的 100% 对应旧版 115%，可在设置里 60%–180% 自由调节。
+        val uiScale = uiSettings.uiScalePercent.coerceIn(60, 180) / 100f * 1.15f
         val baseDensity = androidx.compose.ui.platform.LocalDensity.current
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(
@@ -261,10 +262,19 @@ fun CodaRoot(container: AppContainer) {
                 .systemBarsPadding(),
             contentAlignment = Alignment.Center,
         ) {
-            // 三套版式：iPhone（底部 TabBar）/ iPad（侧栏 264）/ mac·车机（侧栏 332）。
-            val windowClass = resolveWindowClass(maxWidth, maxHeight)
+            // 三套版式用未缩放前的原始 dp 判定，避免用户调大界面缩放后版式档位跟着跳变。
+            val rawWidth = maxWidth * uiScale
+            val rawHeight = maxHeight * uiScale
+            val windowClass = resolveWindowClass(rawWidth, rawHeight)
             val carMode = windowClass.sidebar
-            val sidebarWidth = windowClass.sidebarWidth
+            val sidebarWidth = when {
+                windowClass != WindowClass.Desktop -> windowClass.sidebarWidth
+                rawWidth < 1400.dp -> 260.dp
+                rawWidth < 1700.dp -> 292.dp
+                else -> windowClass.sidebarWidth
+            }
+            val dockAvailable = maxWidth - sidebarWidth - 24.dp
+            val denseDock = dockAvailable < 920.dp
             val chromeInset = if (carMode) {
                 if (windowClass == WindowClass.Desktop) 86.dp else 76.dp
             } else clearance
@@ -402,6 +412,7 @@ fun CodaRoot(container: AppContainer) {
                 ToastHost(state = state, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = clearance + 8.dp))
                 // 插件的网页登录窗口（ui.openWebSession），盖在所有页面之上
                 WebSessionHost(scope = container.scope)
+                com.coda.music.plugin.PluginFilePickerHost()
                 }
             }
 
@@ -420,27 +431,51 @@ fun CodaRoot(container: AppContainer) {
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(Modifier.width(380.dp)) {
+                        if (denseDock) {
                             GlassTabBar(
                                 selection = state.tab,
+                                modifier = Modifier.weight(1.02f),
                                 onSelect = {
                                     state.tab = it
                                     state.popToRoot()
                                 },
                             )
+                            CarPlayerBar(
+                                state = state,
+                                playback = playback,
+                                compact = true,
+                                splitActions = true,
+                                modifier = Modifier.weight(1.42f),
+                            )
+                            CarUtilityBar(
+                                state = state,
+                                playback = playback,
+                                dense = true,
+                                modifier = Modifier.weight(1.0f),
+                            )
+                        } else {
+                            Box(Modifier.width(380.dp)) {
+                                GlassTabBar(
+                                    selection = state.tab,
+                                    onSelect = {
+                                        state.tab = it
+                                        state.popToRoot()
+                                    },
+                                )
+                            }
+                            CarPlayerBar(
+                                state = state,
+                                playback = playback,
+                                compact = true,
+                                splitActions = true,
+                                modifier = Modifier.weight(1f),
+                            )
+                            CarUtilityBar(
+                                state = state,
+                                playback = playback,
+                                modifier = Modifier.width(500.dp),
+                            )
                         }
-                        CarPlayerBar(
-                            state = state,
-                            playback = playback,
-                            compact = true,
-                            splitActions = true,
-                            modifier = Modifier.weight(1f),
-                        )
-                        CarUtilityBar(
-                            state = state,
-                            playback = playback,
-                            modifier = Modifier.width(500.dp),
-                        )
                     }
                 } else {
                     CarPlayerBar(

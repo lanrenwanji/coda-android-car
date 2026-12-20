@@ -57,6 +57,7 @@ class PlayerController(
     private val resolver: AudioResolver,
     private val lyrics: LyricsRepository,
     private val scope: CoroutineScope,
+    private val plugins: com.coda.music.plugin.PluginManager? = null,
 ) {
     private val httpClient = OkHttpClient.Builder().build()
 
@@ -224,9 +225,17 @@ class PlayerController(
         }
     }
 
-    fun play() = player.play()
+    fun play() {
+        if (loadPending) return
+        if (player.mediaItemCount == 0) loadCurrent(autoPlay = true) else player.play()
+    }
 
     fun pause() = player.pause()
+
+    fun stopPlayback() {
+        player.pause()
+        seekTo(0)
+    }
 
     fun seekTo(positionMs: Long) {
         player.seekTo(positionMs.coerceAtLeast(0))
@@ -363,6 +372,22 @@ class PlayerController(
             )
             failStreak = 0
             library.recordPlay(song)
+            // 通知平台插件：写入最近播放 / 上报播放事件（QQ、酷我等需要）。
+            val source = plugins?.source(song.sourceId)
+            if (source != null) {
+                scope.launch(Dispatchers.IO) {
+                    runCatching { source.recentPlay(song) }
+                    runCatching {
+                        source.reportPlayback(
+                            JSONObject()
+                                .put("type", "start")
+                                .put("song", JsonCodec.songToJson(song))
+                                .put("position", 0)
+                                .put("quality", audio.quality),
+                        )
+                    }
+                }
+            }
             if (library.settings.value.crossfadeEnabled) fadeIn()
             startTicker()
             // 预解析下一首，切歌时直接命中缓存

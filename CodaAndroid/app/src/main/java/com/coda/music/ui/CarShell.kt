@@ -547,6 +547,7 @@ fun CarUtilityBar(
     state: CodaState,
     playback: PlaybackUiState,
     modifier: Modifier = Modifier,
+    dense: Boolean = false,
 ) {
     val palette = Coda.colors
     val song = playback.song
@@ -558,7 +559,7 @@ fun CarUtilityBar(
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 22.dp),
+            Modifier.fillMaxWidth().padding(horizontal = if (dense) 8.dp else 22.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {

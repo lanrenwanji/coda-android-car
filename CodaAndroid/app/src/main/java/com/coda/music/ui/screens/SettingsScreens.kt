@@ -30,6 +30,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -60,18 +62,12 @@ import com.coda.music.ui.components.CoverImage
 import com.coda.music.ui.theme.Coda
 import com.coda.music.ui.theme.Theme
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import java.io.File
 import com.coda.music.ui.components.plainCard
 import com.coda.music.ui.components.glassContainerColor
 import com.coda.music.ui.components.glassContainer
 
-/** 界面缩放档位：缩放倍数 → 按钮文案。上限 1.3，再大车机侧栏就挤到不好点了。 */
-private val UiScaleOptions = listOf(
-    0.85f to "小",
-    1.0f to "标准",
-    1.15f to "大",
-    1.3f to "更大",
-)
 
 private data class SettingsRowSpec(
     val icon: SfSymbol,
@@ -93,6 +89,7 @@ fun SettingsScreen(state: CodaState, onBack: () -> Unit) {
     val installed by state.container.plugins.installed.collectAsState()
     val updates by state.container.pluginIndexes.updates.collectAsState()
     var editing by remember { mutableStateOf<CodaSettings?>(null) }
+    var zoomDialog by remember { mutableStateOf(false) }
     // 记住滚动位置：切换任一开关都会重组，不 remember 的话整页会跳回顶部。
     val listState = rememberLazyListState()
 
@@ -159,18 +156,12 @@ fun SettingsScreen(state: CodaState, onBack: () -> Unit) {
 
         item { SectionLabel("显示") }
         item {
-            val zoomIndex = UiScaleOptions.indexOfFirst { kotlin.math.abs(settings.uiScale - it.first) < 0.01f }
-                .takeIf { it >= 0 } ?: 1
             SettingsRow(
                 SettingsRowSpec(
                     Sf.textformat_size,
                     "界面缩放",
-                    "${(settings.uiScale * 100).toInt()}% · ${UiScaleOptions[zoomIndex].second}（点击切换）",
-                ) {
-                    val next = UiScaleOptions[(zoomIndex + 1) % UiScaleOptions.size]
-                    library.updateSettings { it.copy(uiScale = next.first) }
-                    state.showToast("界面缩放：${next.second} ${(next.first * 100).toInt()}%")
-                },
+                    "${settings.uiScalePercent}%（自定义）",
+                ) { zoomDialog = true },
             )
         }
 
@@ -181,6 +172,13 @@ fun SettingsScreen(state: CodaState, onBack: () -> Unit) {
                     editing = settings
                 },
             )
+        }
+        item {
+            ToggleRow(
+                "车机方向盘方控",
+                "支持方控播放/暂停、上一首、下一首、快进快退",
+                settings.steeringWheelEnabled,
+            ) { on -> library.updateSettings { it.copy(steeringWheelEnabled = on) } }
         }
         item {
             ToggleRow("淡入淡出", "切歌时交叉淡化 ${settings.crossfadeSeconds} 秒", settings.crossfadeEnabled) { on ->
@@ -273,7 +271,7 @@ fun SettingsScreen(state: CodaState, onBack: () -> Unit) {
             )
         }
         item {
-            SettingsRow(SettingsRowSpec(Sf.info_circle, "关于 Coda", "1.0.0") { state.push(Screen.About) })
+            SettingsRow(SettingsRowSpec(Sf.info_circle, "关于 Coda", "1.0.10") { state.push(Screen.About) })
         }
         item {
             SettingsRow(SettingsRowSpec(Sf.arrow_clockwise, "重看引导", null) {
@@ -281,6 +279,18 @@ fun SettingsScreen(state: CodaState, onBack: () -> Unit) {
                 state.onboardingOverride = true
             })
         }
+    }
+
+    if (zoomDialog) {
+        UiScaleDialog(
+            current = settings.uiScalePercent,
+            onApply = { percent ->
+                library.updateSettings { it.copy(uiScalePercent = percent) }
+                zoomDialog = false
+                state.showToast("界面缩放：$percent%")
+            },
+            onDismiss = { zoomDialog = false },
+        )
     }
 
     editing?.let { snapshot ->
@@ -293,6 +303,55 @@ fun SettingsScreen(state: CodaState, onBack: () -> Unit) {
             onDismiss = { editing = null },
         )
     }
+}
+
+@Composable
+private fun UiScaleDialog(current: Int, onApply: (Int) -> Unit, onDismiss: () -> Unit) {
+    val palette = Coda.colors
+    var value by remember(current) { mutableStateOf(current.toFloat()) }
+    val percent = value.roundToInt()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("界面缩放") },
+        text = {
+            Column {
+                Text(
+                    "$percent%",
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.accent,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
+                Spacer(Modifier.height(10.dp))
+                Slider(
+                    value = value,
+                    onValueChange = { value = it },
+                    valueRange = 60f..180f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = palette.accent,
+                        activeTrackColor = palette.accent,
+                    ),
+                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    TextButton(onClick = { value = (percent - 5).coerceAtLeast(60).toFloat() }) { Text("-5%") }
+                    TextButton(onClick = { value = 100f }) { Text("恢复 100%") }
+                    TextButton(onClick = { value = (percent + 5).coerceAtMost(180).toFloat() }) { Text("+5%") }
+                }
+                Text(
+                    "100% 为新的基准大小（相当于旧版 115%），可拖动滑块自定义 60%–180%。",
+                    fontSize = 12.sp,
+                    color = palette.secondary,
+                    lineHeight = 18.sp,
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = { onApply(percent.coerceIn(60, 180)) }) { Text("应用") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        containerColor = glassContainerColor(),
+    )
 }
 
 @Composable
@@ -1038,4 +1097,5 @@ fun StorageScreen(state: CodaState, onBack: () -> Unit) {
         }
     }
 }
+
 

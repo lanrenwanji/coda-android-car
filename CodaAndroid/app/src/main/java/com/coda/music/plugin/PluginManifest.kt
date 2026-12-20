@@ -52,6 +52,7 @@ data class PluginManifest(
 
     companion object {
         private val idPattern = Regex("^[a-z0-9][a-z0-9.-]{0,63}$")
+        private val sourceIdPattern = Regex("^[a-z0-9][a-z0-9._-]{0,63}$")
         private val versionPattern = Regex("^\\d+\\.\\d+\\.\\d+([.-].+)?$")
 
         /** 插件清单里的名称/提示可以是字符串，也可以是 { "zh-Hans": "...", "en": "..." } 形式。 */
@@ -91,7 +92,7 @@ data class PluginManifest(
             val sources = (0 until sourcesJson.length()).mapNotNull { i ->
                 val obj = sourcesJson.optJSONObject(i) ?: return@mapNotNull null
                 val sid = obj.optString("id")
-                if (!idPattern.matches(sid)) return@mapNotNull null
+                if (!sourceIdPattern.matches(sid)) return@mapNotNull null
                 val requiresJson = obj.optJSONArray("requires") ?: JSONArray()
                 val mark = obj.optJSONObject("mark")
                 val palette = mark?.optJSONArray("palette")?.let { arr ->

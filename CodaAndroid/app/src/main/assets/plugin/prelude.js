@@ -178,7 +178,18 @@
     }
     var body = options.body;
     var bodyBase64 = null;
-    if (body instanceof Uint8Array) {
+    var multipart = null;
+    if (body && body.__codaMultipart) {
+      multipart = (body.fields || []).map(function (f) {
+        return {
+          name: f.name,
+          value: bytesSpec(f.value),
+          filename: f.filename || null,
+          contentType: f.contentType || null
+        };
+      });
+      body = null;
+    } else if (body instanceof Uint8Array) {
       bodyBase64 = b64FromBytes(body);
       body = null;
     } else if (typeof URLSearchParams !== 'undefined' && body instanceof URLSearchParams) {
@@ -193,6 +204,7 @@
       query: options.query || null,
       json: options.json || null,
       form: options.form || null,
+      multipart: multipart,
       body: body == null ? null : body,
       bodyBase64: bodyBase64,
       timeout: options.timeout || null,
@@ -210,6 +222,9 @@
     sha256: function (data, output) { return syncCall('crypto.hash', { algorithm: 'sha256', data: bytesSpec(data), output: output }); },
     sha384: function (data, output) { return syncCall('crypto.hash', { algorithm: 'sha384', data: bytesSpec(data), output: output }); },
     sha512: function (data, output) { return syncCall('crypto.hash', { algorithm: 'sha512', data: bytesSpec(data), output: output }); },
+    hash: function (algorithm, data, output) {
+      return syncCall('crypto.hash', { algorithm: String(algorithm), data: bytesSpec(data), output: output });
+    },
     hmac: function (algorithm, key, data, output) {
       return syncCall('crypto.hmac', { algorithm: algorithm, key: bytesSpec(key), data: bytesSpec(data), output: output });
     },
@@ -338,7 +353,10 @@
 
   var uiApi = {
     toast: function (text) { syncCall('ui.toast', { text: String(text) }); },
-    openExternal: function (url) { syncCall('ui.open', { url: String(url) }); },
+    openExternal: function (url) {
+      syncCall('ui.open', { url: String(url) });
+      return Promise.resolve();
+    },
     openWebSession: function (options) {
       var o = options || {};
       return asyncCall('ui.openWebSession', {
@@ -352,9 +370,19 @@
   };
 
   var filesApi = {
-    pick: function () { return Promise.reject(makeError({ code: 'unsupported', message: 'Android 版暂不支持选择文件' })); },
-    describe: function () { return Promise.reject(makeError({ code: 'unsupported', message: 'Android 版暂不支持文件句柄' })); },
-    read: function () { return Promise.reject(makeError({ code: 'unsupported', message: 'Android 版暂不支持文件句柄' })); }
+    pick: function (options) {
+      return asyncCall('files.pick', { types: (options && options.types) || [] });
+    },
+    describe: function (handle) {
+      return asyncCall('files.describe', { handle: String(handle) });
+    },
+    read: function (handle, offset, length) {
+      return asyncCall('files.read', {
+        handle: String(handle),
+        offset: offset == null ? 0 : offset,
+        length: length == null ? null : length
+      }).then(bytesFromBase64);
+    }
   };
 
   var i18nApi = {
@@ -401,6 +429,9 @@
   };
 
   var decryptApi = {
+    schemes: function () {
+      return { audio: ['qmc', 'qishui'], lyrics: ['qrc', 'krc', 'lrcx'] };
+    },
     lyrics: function (format, text) {
       return syncCall('decrypt.lyrics', { format: format, text: text });
     }
@@ -420,6 +451,9 @@
     net: {
       fetch: netFetch,
       cookies: cookiesApi,
+      multipart: function (fields) {
+        return { __codaMultipart: true, fields: fields || [] };
+      },
       upload: function () { return Promise.reject(makeError({ code: 'unsupported', message: 'Android 版暂不支持文件上传' })); }
     },
     crypto: cryptoApi,

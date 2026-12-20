@@ -28,7 +28,7 @@ class AppContainer(val context: Context) {
     val customSources = com.coda.music.lx.LxSourceManager(context, lxStore, scope)
     val resolver = AudioResolver(context, plugins, library, customSources)
     val lyrics = LyricsRepository(plugins)
-    val player = PlayerController(context, library, resolver, lyrics, scope)
+    val player = PlayerController(context, library, resolver, lyrics, scope, plugins)
     val downloads = DownloadManager(context, library, resolver, scope)
     val localMusic = LocalMusicScanner(context)
 

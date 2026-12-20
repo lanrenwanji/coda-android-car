@@ -6,14 +6,18 @@
 
 ## 界面截图
 
-**车机 · 1920×720**
+**车机版 · 1920×720**
 
-![车机 1920×720 首页](docs/screenshots/car-1920x720.png)
+![车机 1920×720 首页](docs/screenshots/car-1920x720.jpg)
+
+**平板横屏 · 2560×1600**
+
+![平板横屏 2560×1600 首页](docs/screenshots/tablet-landscape-2560x1600.jpg)
 
 <table>
 <tr>
-<td align="center" width="55%"><img src="docs/screenshots/tablet-1600x2560.png" width="360" alt="平板 1600×2560 首页"><br><b>平板 · 1600×2560</b></td>
-<td align="center" width="45%"><img src="docs/screenshots/phone-1080x2400.png" width="260" alt="手机 1080×2400 首页"><br><b>手机 · 1080×2400</b></td>
+<td align="center" width="50%"><img src="docs/screenshots/tablet-portrait-1600x2560.jpg" width="380" alt="平板竖屏 1600×2560 首页"><br><b>平板竖屏 · 1600×2560</b></td>
+<td align="center" width="50%"><img src="docs/screenshots/phone-1080x2400.jpg" width="240" alt="手机 1080×2400 首页"><br><b>手机版 · 1080×2400</b></td>
 </tr>
 </table>
 
@@ -119,3 +123,4 @@ CodaAndroid/app/build/outputs/apk/debug/app-debug.apk
 - 本仓库不收集任何用户数据；登录态 Cookie 只保存在设备本地，卸载即清。
 
 因此克隆本仓库得到的是「干净的宿主 + UI 实现」：能编译、能出包、能跑 UI 与播放，但**开箱没有可用的音乐平台能力**——插件与音源需要你自己在应用内安装。
+

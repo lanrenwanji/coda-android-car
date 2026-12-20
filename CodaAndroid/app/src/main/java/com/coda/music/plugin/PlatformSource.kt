@@ -458,8 +458,19 @@ class PlatformSource(
 
     // ------------------------------------------------------------------- reports
 
-    fun reportPlayback(event: JSONObject) {
+    suspend fun reportPlayback(event: JSONObject) {
         if (!has("reports@1", "reportPlayback")) return
+        call("reports@1", "reportPlayback", listOf(event))
+    }
+
+    suspend fun recentPlay(song: Song) {
+        if (!has("reports@1", "recentPlay")) return
+        call("reports@1", "recentPlay", listOf(JsonCodec.songToJson(song)))
+    }
+
+    suspend fun deleteCloudTrack(song: Song, cloudId: Any?) {
+        if (!has("coda.cloud@1", "deleteCloudTrack")) return
+        call("coda.cloud@1", "deleteCloudTrack", listOf(JsonCodec.songToJson(song), cloudId ?: JSONObject.NULL))
     }
 
     // ---------------------------------------------------------------------- auth

@@ -17,6 +17,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -102,21 +103,31 @@ fun NowPlayingScreen(
         FlowingBackdrop(coverUrl = song.coverUrl)
 
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-        // mac / 车机宽窗才左右分栏；手机竖屏、平板竖屏、手机横屏都用 iPhone 的上下叠放。
-        val wide = maxWidth >= 900.dp
+        // 自适应版式：宽屏/横屏左右分栏（左封面与控制、右歌词），竖屏上下叠放；
+        // 高度很紧时自动收起音量与底部次要动作，保证任何分辨率都不溢出。
+        val compactHeight = maxHeight < 480.dp
+        val tight = maxHeight < 430.dp
+        val twoPane = (maxWidth >= 720.dp && maxWidth >= maxHeight * 1.15f) ||
+            (maxWidth >= 1000.dp && maxHeight >= 520.dp)
+        val horizontalPad = when {
+            twoPane && maxWidth >= 1400.dp -> 64.dp
+            twoPane -> 32.dp
+            maxWidth >= 600.dp -> 32.dp
+            else -> 18.dp
+        }
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(horizontal = if (wide) 96.dp else 22.dp),
+                .padding(horizontal = horizontalPad),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(if (compactHeight) 2.dp else 6.dp))
             // 顶部抓手：iPhone 播放页没有标题栏，只有一条可下拉关闭的小胶囊。
             var dragAccum by remember { mutableFloatStateOf(0f) }
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(24.dp)
+                    .height(if (compactHeight) 18.dp else 24.dp)
                     .pointerInput(Unit) {
                         detectVerticalDragGestures(
                             onDragEnd = {
@@ -140,8 +151,8 @@ fun NowPlayingScreen(
                 )
             }
 
-            if (wide) {
-                // mac 播放页：左栏 = 封面 + 曲目 + 进度 + 走带 + 音量 + 输出设备；右栏 = 歌词。
+            if (twoPane) {
+                // 大横屏/车机：左栏 = 封面 + 曲目 + 进度 + 走带 + 音量；右栏 = 歌词。
                 Row(
                     Modifier.weight(1f).fillMaxWidth(),
                     verticalAlignment = Alignment.Top,
@@ -150,36 +161,39 @@ fun NowPlayingScreen(
                         Modifier.weight(0.46f).fillMaxHeight(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Box(
+                        BoxWithConstraints(
                             Modifier.weight(1f).fillMaxWidth(),
                             contentAlignment = Alignment.Center,
                         ) {
+                            val side = minOf(maxWidth, maxHeight).coerceAtLeast(56.dp)
                             Artwork(
                                 coverUrl = song.coverUrl,
-                                modifier = Modifier.fillMaxHeight().aspectRatio(1f),
+                                modifier = Modifier.size(side),
                                 onClick = { showLyrics = !showLyrics },
                             )
                         }
-                        Spacer(Modifier.height(14.dp))
-                        TrackLine(state, playback, liked)
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(if (compactHeight) 4.dp else 12.dp))
+                        TrackLine(state, playback, liked, compact = compactHeight)
+                        Spacer(Modifier.height(if (compactHeight) 0.dp else 8.dp))
                         PlayerProgress(state = state, playback = playback)
-                        Spacer(Modifier.height(6.dp))
-                        TransportRow(state, playback)
-                        Spacer(Modifier.height(2.dp))
-                        VolumeRow(state)
-                        Spacer(Modifier.height(8.dp))
-                        BottomActions(
-                            state = state,
-                            playback = playback,
-                            showLyrics = showLyrics,
-                            onToggleLyrics = { showLyrics = !showLyrics },
-                            onOpenComments = onOpenComments,
-                            onOpenQueue = onOpenQueue,
-                            hideActions = true,
-                        )
+                        Spacer(Modifier.height(if (compactHeight) 0.dp else 4.dp))
+                        TransportRow(state, playback, compact = compactHeight)
+                        if (!tight) {
+                            Spacer(Modifier.height(2.dp))
+                            VolumeRow(state)
+                            Spacer(Modifier.height(6.dp))
+                            BottomActions(
+                                state = state,
+                                playback = playback,
+                                showLyrics = showLyrics,
+                                onToggleLyrics = { showLyrics = !showLyrics },
+                                onOpenComments = onOpenComments,
+                                onOpenQueue = onOpenQueue,
+                                hideActions = true,
+                            )
+                        }
                     }
-                    Spacer(Modifier.width(40.dp))
+                    Spacer(Modifier.width(if (compactHeight) 20.dp else 40.dp))
                     Column(Modifier.weight(0.54f).fillMaxHeight()) {
                         LyricsPane(
                             state = state,
@@ -187,53 +201,69 @@ fun NowPlayingScreen(
                             modifier = Modifier.weight(1f).fillMaxWidth(),
                             onTap = onOpenComments,
                         )
-                        Spacer(Modifier.height(10.dp))
+                        if (!tight) Spacer(Modifier.height(10.dp))
                     }
                 }
-                Spacer(Modifier.height(10.dp))
+                if (!tight) Spacer(Modifier.height(8.dp))
             } else if (showLyrics) {
                 CompactTrackHeader(state, playback, liked)
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(if (compactHeight) 6.dp else 10.dp))
                 LyricsPane(
                     state = state,
                     playback = playback,
-                    modifier = Modifier.weight(1f).fillMaxWidth().fillMaxHeight(),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
                     onTap = { showLyrics = false },
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(if (compactHeight) 4.dp else 10.dp))
+                PlayerProgress(state = state, playback = playback)
+                Spacer(Modifier.height(if (compactHeight) 2.dp else 8.dp))
+                TransportRow(state, playback, compact = compactHeight)
+                if (!tight) {
+                    Spacer(Modifier.height(4.dp))
+                    VolumeRow(state)
+                    Spacer(Modifier.height(10.dp))
+                    BottomActions(
+                        state = state,
+                        playback = playback,
+                        showLyrics = showLyrics,
+                        onToggleLyrics = { showLyrics = !showLyrics },
+                        onOpenComments = onOpenComments,
+                        onOpenQueue = onOpenQueue,
+                    )
+                    Spacer(Modifier.height(14.dp))
+                }
             } else {
-                Box(
+                BoxWithConstraints(
                     Modifier.weight(1f).fillMaxWidth(),
                     contentAlignment = Alignment.Center,
                 ) {
+                    val side = minOf(maxWidth, maxHeight).coerceAtLeast(56.dp)
                     Artwork(
                         coverUrl = song.coverUrl,
-                        modifier = Modifier.fillMaxHeight().aspectRatio(1f),
+                        modifier = Modifier.size(side),
                         onClick = { showLyrics = true },
                     )
                 }
-                Spacer(Modifier.height(18.dp))
-                TrackLine(state, playback, liked)
-            }
-
-            if (!wide) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(if (compactHeight) 8.dp else 16.dp))
+                TrackLine(state, playback, liked, compact = compactHeight)
+                Spacer(Modifier.height(if (compactHeight) 2.dp else 8.dp))
                 PlayerProgress(state = state, playback = playback)
-                Spacer(Modifier.height(10.dp))
-                TransportRow(state, playback)
-                Spacer(Modifier.height(4.dp))
-                VolumeRow(state)
-
-                Spacer(Modifier.height(18.dp))
-                BottomActions(
-                    state = state,
-                    playback = playback,
-                    showLyrics = showLyrics,
-                    onToggleLyrics = { showLyrics = !showLyrics },
-                    onOpenComments = onOpenComments,
-                    onOpenQueue = onOpenQueue,
-                )
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(if (compactHeight) 2.dp else 10.dp))
+                TransportRow(state, playback, compact = compactHeight)
+                if (!tight) {
+                    Spacer(Modifier.height(4.dp))
+                    VolumeRow(state)
+                    Spacer(Modifier.height(14.dp))
+                    BottomActions(
+                        state = state,
+                        playback = playback,
+                        showLyrics = showLyrics,
+                        onToggleLyrics = { showLyrics = !showLyrics },
+                        onOpenComments = onOpenComments,
+                        onOpenQueue = onOpenQueue,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
             }
         }
         }
@@ -302,7 +332,7 @@ private fun CompactTrackHeader(state: CodaState, playback: PlaybackUiState, like
 }
 
 @Composable
-private fun TrackLine(state: CodaState, playback: PlaybackUiState, liked: Boolean) {
+private fun TrackLine(state: CodaState, playback: PlaybackUiState, liked: Boolean, compact: Boolean = false) {
     val song = playback.song ?: return
     Row(
         Modifier.fillMaxWidth(),
@@ -311,7 +341,7 @@ private fun TrackLine(state: CodaState, playback: PlaybackUiState, liked: Boolea
         Column(Modifier.weight(1f)) {
             Text(
                 song.title,
-                fontSize = 22.sp,
+                fontSize = if (compact) 18.sp else 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
                 maxLines = 1,
@@ -319,7 +349,7 @@ private fun TrackLine(state: CodaState, playback: PlaybackUiState, liked: Boolea
             )
             Text(
                 song.artistText.ifBlank { "未知歌手" },
-                fontSize = 15.sp,
+                fontSize = if (compact) 12.sp else 15.sp,
                 color = Color.White.copy(alpha = 0.7f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -558,8 +588,11 @@ private fun QualityPill(quality: String, onPick: (String) -> Unit) {
 }
 
 @Composable
-private fun TransportRow(state: CodaState, playback: PlaybackUiState) {
+private fun TransportRow(state: CodaState, playback: PlaybackUiState, compact: Boolean = false) {
     val controller = state.container.player
+    val sideSize = if (compact) 34.dp else 40.dp
+    val skipSize = if (compact) 44.dp else 52.dp
+    val playSize = if (compact) 52.dp else 60.dp
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -572,7 +605,7 @@ private fun TransportRow(state: CodaState, playback: PlaybackUiState) {
         }
         Box(
             Modifier
-                .size(40.dp)
+                .size(sideSize)
                 .plainCard(corner = 10.dp, fill = Color.White.copy(alpha = 0.14f))
                 .clickable { controller.cycleMode() },
             contentAlignment = Alignment.Center,
@@ -581,18 +614,18 @@ private fun TransportRow(state: CodaState, playback: PlaybackUiState) {
                 modeIcon,
                 "播放模式",
                 tint = if (playback.mode == PlayMode.SEQUENCE) Color.White.copy(alpha = 0.85f) else Theme.accent,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(if (compact) 17.dp else 20.dp),
             )
         }
         Box(
-            Modifier.size(52.dp).clip(CircleShape).clickable { controller.previous() },
+            Modifier.size(skipSize).clip(CircleShape).clickable { controller.previous() },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Sf.backward_fill, "上一首", tint = Color.White, modifier = Modifier.size(30.dp))
+            Icon(Sf.backward_fill, "上一首", tint = Color.White, modifier = Modifier.size(if (compact) 26.dp else 30.dp))
         }
         Box(
             Modifier
-                .size(60.dp)
+                .size(playSize)
                 .clip(CircleShape)
                 .clickable { controller.togglePlayPause() },
             contentAlignment = Alignment.Center,
@@ -601,14 +634,14 @@ private fun TransportRow(state: CodaState, playback: PlaybackUiState) {
                 if (playback.isPlaying) Sf.pause_fill else Sf.play_fill,
                 if (playback.isPlaying) "暂停" else "播放",
                 tint = Color.White,
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(if (compact) 32.dp else 36.dp),
             )
         }
         Box(
-            Modifier.size(52.dp).clip(CircleShape).clickable { controller.next() },
+            Modifier.size(skipSize).clip(CircleShape).clickable { controller.next() },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Sf.forward_fill, "下一首", tint = Color.White, modifier = Modifier.size(30.dp))
+            Icon(Sf.forward_fill, "下一首", tint = Color.White, modifier = Modifier.size(if (compact) 26.dp else 30.dp))
         }
         IconAction(Sf.list_bullet, "播放队列") { state.showQueue = true }
     }

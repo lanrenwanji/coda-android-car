@@ -52,8 +52,10 @@ data class CodaSettings(
     val showLyricsOnPlayer: Boolean = true,
     val playMode: PlayMode = PlayMode.SEQUENCE,
     val volume: Float = 0.8f,
-    /** 界面缩放倍数：车机屏幕远、车机屏分辨率高时整体放大 UI。 */
-    val uiScale: Float = 1f,
+    /** 界面缩放百分比：新的 100% = 旧版 115% 的视觉大小。 */
+    val uiScalePercent: Int = 100,
+    /** 车机方向盘方控（媒体键）开关。 */
+    val steeringWheelEnabled: Boolean = true,
 )
 
 data class AccountState(
@@ -169,7 +171,8 @@ class LibraryStore(private val context: Context) {
                     playMode = runCatching { PlayMode.valueOf(obj.optString("playMode", "SEQUENCE")) }
                         .getOrDefault(PlayMode.SEQUENCE),
                     volume = obj.optDouble("volume", 0.8).toFloat(),
-                    uiScale = obj.optDouble("uiScale", 1.0).toFloat().takeIf { it in 0.75f..1.3f } ?: 1f,
+                    uiScalePercent = obj.optInt("uiScalePercent", 100).coerceIn(60, 180),
+                    steeringWheelEnabled = obj.optBoolean("steeringWheelEnabled", true),
                 )
             }
             root.optJSONObject("accounts")?.let { obj ->
@@ -264,7 +267,8 @@ class LibraryStore(private val context: Context) {
                     .put("showLyricsOnPlayer", settings.showLyricsOnPlayer)
                     .put("playMode", settings.playMode.name)
                     .put("volume", settings.volume.toDouble())
-                    .put("uiScale", settings.uiScale.toDouble()),
+                    .put("uiScalePercent", settings.uiScalePercent)
+                    .put("steeringWheelEnabled", settings.steeringWheelEnabled),
             )
             root.put("accounts", JSONObject().also { obj ->
                 _accounts.value.forEach { (key, account) ->
@@ -440,3 +444,4 @@ class LibraryStore(private val context: Context) {
         File(context.cacheDir, "audio").mkdirs()
     }
 }
+
