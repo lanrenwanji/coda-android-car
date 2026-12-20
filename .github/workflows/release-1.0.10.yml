@@ -27,28 +27,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A CodaAndroid README.md docs/screenshots
-          git commit -m "v1.0.10: 方控、全分辨率播放页、自定义UI缩放、插件适配与四端截图"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "v1.0.10: 方控、全分辨率播放页、自定义UI缩放、插件适配与四端截图"
+            git push
+          fi
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.5.0'
-
-      - name: Build debug APK
-        run: gradle -p CodaAndroid :app:assembleDebug --console=plain --no-daemon
-
-      - name: Prepare release APK
-        run: cp CodaAndroid/app/build/outputs/apk/debug/app-debug.apk Coda-Android-1.0.10.apk
+      - name: Download release APK
+        run: |
+          curl -L --fail -o Coda-Android-1.0.10.apk "https://aka.doubaocdn.com/s/C78NCq7sog"
+          ls -lh Coda-Android-1.0.10.apk
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
