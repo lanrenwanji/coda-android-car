@@ -19,27 +19,22 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.5.0'
-
-      - name: Build debug APK
+      - name: Build and release
         run: |
           set +e
-          gradle -p CodaAndroid :app:assembleDebug --console=plain --no-daemon > build.log 2>&1
+          exec > >(tee -a build-all.log) 2>&1
+          echo "JAVA_HOME=$JAVA_HOME ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          java -version
+          sdkmanager --version || true
+          yes | sdkmanager "platforms;android-36" "build-tools;36.0.0" --sdk_root="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" || true
+          curl -L --fail --retry 3 -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-9.5.0-bin.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/temurin-17-jdk-amd64}"
+          /tmp/gradle-9.5.0/bin/gradle -p CodaAndroid :app:assembleDebug --console=plain --no-daemon
           code=$?
+          echo "gradle exit code=$code"
           if [ $code -ne 0 ]; then
-            tail -c 7000 build.log > ci-build-error.log
+            tail -c 8000 build-all.log > ci-build-error.log
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git checkout -b ci-build-log
