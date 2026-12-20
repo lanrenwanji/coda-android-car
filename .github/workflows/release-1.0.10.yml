@@ -1,0 +1,68 @@
+name: Release 1.0.10
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/release-1.0.10.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Apply v1.0.10 sources and screenshots
+        run: |
+          curl -L --fail -o /tmp/coda-update.zip "https://aka.doubaocdn.com/s/8MsiSJqNwz"
+          unzip -o /tmp/coda-update.zip -d .
+          rm -f docs/screenshots/*.png
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A CodaAndroid README.md docs/screenshots
+          git commit -m "v1.0.10: 方控、全分辨率播放页、自定义UI缩放、插件适配与四端截图"
+          git push
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.5.0'
+
+      - name: Build debug APK
+        run: gradle -p CodaAndroid :app:assembleDebug --console=plain --no-daemon
+
+      - name: Prepare release APK
+        run: cp CodaAndroid/app/build/outputs/apk/debug/app-debug.apk Coda-Android-1.0.10.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.10
+          name: v1.0.10
+          target_commitish: main
+          files: Coda-Android-1.0.10.apk
+          fail_on_unmatched_files: true
+          body: |
+            ## 更新内容
+            - 增加车机方向盘方控：支持方向盘/蓝牙媒体键播放暂停、上一首、下一首、快进快退，并可在设置中开关
+            - 播放界面全分辨率适配：大横屏左右分栏、手机横屏紧凑分栏、竖屏上下布局，矮屏自动收起次要控件
+            - 界面缩放改为自定义百分比（60%–180%），新的 100% 对应旧版 115% 的大小
+            - 修复各分辨率适配：车机窄屏底栏自适应、侧栏宽度自适应、原始 dp 判定版式避免缩放跳档
+            - 修复 CodaPlugin 插件适配：支持源 ID 下划线、files.pick/describe/read、net.multipart、上报最近播放/播放记录
+            - README 说明页新增车机版、平板横屏、平板竖屏、手机版主要界面截图
