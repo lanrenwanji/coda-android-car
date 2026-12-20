@@ -366,6 +366,31 @@
         cookies: o.cookies || null,
         finish: o.finish || null
       });
+    },
+    openPage: function (options) {
+      var o = options || {};
+      return asyncCall('ui.openPage', {
+        url: String(o.url || ''),
+        userAgent: o.userAgent || null,
+        fetchHosts: o.fetchHosts || []
+      }).then(function (pageId) {
+        return {
+          load: function () { return asyncCall('ui.pageLoad', { pageId: pageId }); },
+          evaluate: function (script, args) {
+            return asyncCall('ui.pageEvaluate', { pageId: pageId, script: String(script || ''), args: args || {} });
+          },
+          runScript: function (path) {
+            return asyncCall('ui.pageRunScript', { pageId: pageId, path: String(path || '') });
+          },
+          cookies: function () { return asyncCall('ui.pageCookies', { pageId: pageId }); },
+          show: function (options) {
+            var s = options || {};
+            return asyncCall('ui.pageShow', { pageId: pageId, title: s.title || null });
+          },
+          hide: function () { return asyncCall('ui.pageHide', { pageId: pageId }); },
+          close: function () { return asyncCall('ui.pageClose', { pageId: pageId }); }
+        };
+      });
     }
   };
 

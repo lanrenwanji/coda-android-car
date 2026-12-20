@@ -72,6 +72,7 @@ import com.coda.music.ui.screens.DownloadsScreen
 import com.coda.music.ui.screens.ExploreScreen
 import com.coda.music.ui.screens.HomeScreen
 import com.coda.music.ui.screens.LikedSongsScreen
+import com.coda.music.ui.screens.PluginPageHost
 import com.coda.music.ui.screens.LibraryScreen
 import com.coda.music.ui.screens.ListeningReportScreen
 import com.coda.music.ui.screens.LocalPlaylistDetailScreen
@@ -422,6 +423,7 @@ fun CodaRoot(container: AppContainer) {
                 ToastHost(state = state, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = clearance + 8.dp))
                 // 插件的网页登录窗口（ui.openWebSession），盖在所有页面之上
                 WebSessionHost(scope = container.scope)
+                PluginPageHost()
                 com.coda.music.plugin.PluginFilePickerHost()
                 }
             }

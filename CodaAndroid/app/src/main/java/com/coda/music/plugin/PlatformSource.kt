@@ -477,6 +477,15 @@ class PlatformSource(
 
     val hasAuth: Boolean get() = hasCapability("auth@1")
 
+    val hasQrLogin: Boolean get() = has("auth@1", "createQr")
+
+    val hasWebLogin: Boolean get() = has("auth@1", "webLogin")
+
+    suspend fun webLogin(): JSONObject? {
+        if (!hasWebLogin) return null
+        return call("auth@1", "webLogin", emptyList(), 300_000L) as? JSONObject
+    }
+
     suspend fun createQr(channel: String?): JSONObject? {
         if (!has("auth@1", "createQr")) return null
         return call("auth@1", "createQr", listOf(channel ?: JSONObject.NULL), 60_000L) as? JSONObject

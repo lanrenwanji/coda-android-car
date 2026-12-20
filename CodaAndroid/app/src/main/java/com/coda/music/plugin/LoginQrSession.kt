@@ -75,6 +75,42 @@ object LoginQrSession {
         job = scope.launch { run(source, channel, promptFallback, token) }
     }
 
+    /** 不支持扫码、只支持网页授权的平台（如 Spotify）：走插件 `auth@1.webLogin`。 */
+    fun webLogin(source: PlatformSource) {
+        job?.cancel()
+        discardPending()
+        round++
+        val token = round
+        this.source = source
+        channelId = null
+        _state.value = Snapshot(status = "请在网页窗口里完成登录…", running = true)
+        job = scope.launch {
+            try {
+                val json = source.webLogin()
+                if (token != round) return@launch
+                if (json == null || json.optJSONObject("credentials") == null) {
+                    _state.value = Snapshot(status = "", error = "网页登录没有返回账号信息", running = false)
+                    return@launch
+                }
+                _state.value = _state.value.copy(status = "正在确认账号…")
+                _confirmed.tryEmit(source to json)
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (t: Throwable) {
+                if (token != round) return@launch
+                trace("webLogin 失败 ${source.id}: ${t.message}")
+                _state.value = Snapshot(status = "", error = t.message ?: "网页登录失败", running = false)
+            }
+        }
+    }
+
+    /** 用户取消网页登录（关闭网页窗口）：结束这一轮。 */
+    fun cancelWebLogin() {
+        job?.cancel()
+        job = null
+        _state.value = Snapshot()
+    }
+
     /** 离开登录页：取消这一轮，并让插件把服务端的二维码会话也释放掉。 */
     fun cancel() {
         runCatching { job?.cancel() }

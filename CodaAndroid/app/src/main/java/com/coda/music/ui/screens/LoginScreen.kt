@@ -302,30 +302,55 @@ fun LoginSheet(
                                 onLogout = { logout() },
                             )
                         } else if (!qrCapable(current)) {
+                            val webCapable = runCatching { current.hasWebLogin }.getOrDefault(false)
                             Column(
                                 Modifier.padding(horizontal = 26.dp, vertical = if (compact) 18.dp else 28.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 Icon(
-                                    Sf.person_crop_circle,
+                                    if (webCapable) Sf.lock_fill else Sf.person_crop_circle,
                                     null,
                                     tint = palette.tertiary,
                                     modifier = Modifier.size(30.dp),
                                 )
-                                Text(
-                                    "${current.name} 暂不支持扫码登录",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = palette.text,
-                                    textAlign = TextAlign.Center,
-                                )
-                                Text(
-                                    "换一个平台试试，其余平台扫码即登录",
-                                    fontSize = 11.sp,
-                                    color = palette.secondary,
-                                    textAlign = TextAlign.Center,
-                                )
+                                if (webCapable) {
+                                    Text(
+                                        "${current.name} 通过网页授权登录",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = palette.text,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    Text(
+                                        "点击下方按钮打开 ${current.name} 官方登录页完成授权",
+                                        fontSize = 11.sp,
+                                        color = palette.secondary,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    if (snap.running || snap.status.isNotBlank()) {
+                                        StatusRow(status = snap.status, error = snap.error, accent = palette.accent)
+                                    }
+                                    PillAction(
+                                        text = if (snap.running) "正在等待网页登录…" else "打开网页登录",
+                                        compact = compact,
+                                        onClick = { LoginQrSession.webLogin(current) },
+                                    )
+                                } else {
+                                    Text(
+                                        "${current.name} 暂不支持扫码登录",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = palette.text,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    Text(
+                                        "换一个平台试试，其余平台扫码即登录",
+                                        fontSize = 11.sp,
+                                        color = palette.secondary,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
                             }
                         } else {
                             if (switching && !compact) {

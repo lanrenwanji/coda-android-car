@@ -299,6 +299,21 @@ class HostBridge(
         "net.fetch" -> netFetch(args)
         // 需要网页验证的登录：交给界面开一个隔离 WebView，用户关掉后把 cookie 交回插件。
         "ui.openWebSession" -> openWebSession(args)
+        "ui.openPage" -> openPage(args)
+        "ui.pageLoad" -> { pageOf(args).load(); null }
+        "ui.pageEvaluate" -> pageOf(args).evaluate(
+            args.optString("script"),
+            args.optJSONObject("args"),
+        )
+        "ui.pageRunScript" -> { pageOf(args).runScript(args.optString("path")); null }
+        "ui.pageCookies" -> pageOf(args).cookies()
+        "ui.pageShow" -> { pageOf(args).show(args.optString("title").takeIf { it.isNotBlank() }); null }
+        "ui.pageHide" -> { pageOf(args).hide(); null }
+        "ui.pageClose" -> {
+            val id = args.optString("pageId")
+            pages.remove(id)?.close()
+            null
+        }
         "files.pick" -> pickFile(args)
         "files.describe" -> describeFile(args)
         "files.read" -> readFile(args)
@@ -408,6 +423,41 @@ class HostBridge(
         onToast("请在窗口里完成登录")
         val result = request.result.await()
         return result.toJson()
+    }
+
+    // ------------------------------------------------------------ background web page
+
+    private val pages = ConcurrentHashMap<String, PluginWebPage>()
+    private val pageSeq = AtomicLong(0)
+
+    private suspend fun openPage(args: JSONObject): Any? {
+        val url = args.optString("url")
+        if (!url.startsWith("https://")) throw PluginError("invalid-argument", "openPage 需要 https 地址")
+        ensureHostAllowed(url)
+        val fetchHosts = args.optJSONArray("fetchHosts")?.let { arr ->
+            (0 until arr.length()).mapNotNull { i -> arr.optString(i).takeIf { it.isNotBlank() } }
+        }.orEmpty()
+        fetchHosts.forEach { host ->
+            ensureHostAllowed("https://$host/")
+        }
+        val id = "page-${pageSeq.incrementAndGet()}"
+        val page = PluginWebPage.open(
+            context = context,
+            pluginDir = store.directoryOf(manifest.id),
+            client = client,
+            pageId = id,
+            url = url,
+            userAgent = args.optString("userAgent").takeIf { it.isNotBlank() },
+            fetchHosts = fetchHosts.toSet(),
+            hostAllowed = { ensureHostAllowed(it) },
+        )
+        pages[id] = page
+        return id
+    }
+
+    private fun pageOf(args: JSONObject): PluginWebPage {
+        val id = args.optString("pageId")
+        return pages[id] ?: throw PluginError("cancelled", "页面已关闭")
     }
 
     // ------------------------------------------------------------------- network
