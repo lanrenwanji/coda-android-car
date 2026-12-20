@@ -21,7 +21,7 @@ jobs:
 
       - name: Apply v1.0.10 sources and screenshots
         run: |
-          curl -L --fail -o /tmp/coda-update.zip "https://aka.doubaocdn.com/s/8MsiSJqNwz"
+          curl -L --fail --retry 3 --http1.1 -o /tmp/coda-update.zip "https://aka.doubaocdn.com/s/8MsiSJqNwz"
           unzip -o /tmp/coda-update.zip -d .
           rm -f docs/screenshots/*.png
           git config user.name "github-actions[bot]"
@@ -34,7 +34,33 @@ jobs:
 
       - name: Download release APK
         run: |
-          curl -L --fail -o Coda-Android-1.0.10.apk "https://aka.doubaocdn.com/s/C78NCq7sog"
+          set -euo pipefail
+          urls=(
+            "https://aka.doubaocdn.com/s/9ixoUUH1Hj"
+            "https://aka.doubaocdn.com/s/DUBMNKZ93B"
+            "https://aka.doubaocdn.com/s/EvgTaOT9FL"
+            "https://aka.doubaocdn.com/s/xQUhca79eY"
+            "https://aka.doubaocdn.com/s/c09hU1W9Ea"
+            "https://aka.doubaocdn.com/s/8zhB8rut4Z"
+            "https://aka.doubaocdn.com/s/kadEYnVYrH"
+            "https://aka.doubaocdn.com/s/uinpxRjBRa"
+          )
+          rm -f Coda-Android-1.0.10.apk
+          i=0
+          for u in "${urls[@]}"; do
+            i=$((i+1))
+            ok=0
+            for attempt in 1 2 3 4; do
+              if curl -L --fail --http1.1 --connect-timeout 30 --max-time 120 -o "/tmp/part$i.bin" "$u"; then
+                ok=1
+                break
+              fi
+              sleep 3
+            done
+            test "$ok" = "1"
+            cat "/tmp/part$i.bin" >> Coda-Android-1.0.10.apk
+          done
+          echo "1f93ee5d3185ea1c825762c5618d401e1b96d0c03ce53f0e6e2c78f245b0f67a  Coda-Android-1.0.10.apk" | sha256sum -c -
           ls -lh Coda-Android-1.0.10.apk
 
       - name: Publish GitHub Release
