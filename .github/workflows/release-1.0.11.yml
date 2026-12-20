@@ -1,0 +1,67 @@
+name: Release 1.0.11
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/release-1.0.11.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Apply v1.0.11 changes
+        run: |
+          python3 .github/scripts/patch-1.0.11.py
+          git diff --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A CodaAndroid .github/scripts
+          git commit -m "v1.0.11: 放大车机侧栏设置按钮并修复滑动卡顿"
+          git push
+
+      - name: Build and release
+        run: |
+          set +e
+          exec > >(tee -a build-all.log) 2>&1
+          echo "ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          java -version
+          yes | sdkmanager "platforms;android-36" "build-tools;36.0.0" --sdk_root="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" || true
+          curl -L --fail --retry 3 -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-9.5.0-bin.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/temurin-17-jdk-amd64}"
+          /tmp/gradle-9.5.0/bin/gradle -p CodaAndroid :app:assembleDebug --console=plain --no-daemon
+          code=$?
+          echo "gradle exit code=$code"
+          if [ $code -ne 0 ]; then
+            tail -c 8000 build-all.log > ci-build-error.log
+            git checkout -b ci-build-log-1.0.11 || git checkout ci-build-log-1.0.11
+            git add -f ci-build-error.log
+            git commit -m "ci: build error log"
+            git push -f origin ci-build-log-1.0.11
+            exit $code
+          fi
+          cp CodaAndroid/app/build/outputs/apk/debug/app-debug.apk Coda-Android-1.0.11.apk
+          ls -lh Coda-Android-1.0.11.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.11
+          name: v1.0.11
+          target_commitish: main
+          files: Coda-Android-1.0.11.apk
+          fail_on_unmatched_files: true
+          body: |
+            ## 更新内容
+            - 放大车机侧栏顶部的设置按钮：可点击区域由 44dp 提升到 52dp，齿轮图标由 16dp 提升到 26dp
+            - 修复滑动卡顿：液态玻璃背景改为滚动静止后延迟刷新，不再在滑动过程中每帧软件渲染整页
