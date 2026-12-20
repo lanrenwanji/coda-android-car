@@ -1,0 +1,77 @@
+name: Release 1.0.12
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/release-1.0.12.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Apply v1.0.12 changes
+        run: |
+          set -e
+          for i in 1 2 3 4 5; do
+            if curl -L --fail --retry 5 --retry-all-errors --connect-timeout 20 -o /tmp/v1012-src.zip "https://aka.doubaocdn.com/s/LEPwnW62Du"; then
+              break
+            fi
+            echo "download attempt $i failed"
+            sleep 5
+          done
+          ls -lh /tmp/v1012-src.zip
+          unzip -o /tmp/v1012-src.zip -d .
+          grep -n "1.0.12" CodaAndroid/app/src/main/java/com/coda/music/CodaApp.kt CodaAndroid/app/src/main/java/com/coda/music/ui/screens/SettingsScreens.kt CodaAndroid/app/build.gradle.kts
+          git status --short
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A CodaAndroid
+          git commit -m "v1.0.12: 支持汽水音乐登录网页安全验证与 Spotify 网页授权登录"
+          git push
+
+      - name: Build and release
+        run: |
+          set +e
+          exec > >(tee -a build-all.log) 2>&1
+          echo "ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          java -version
+          yes | sdkmanager "platforms;android-36" "build-tools;36.0.0" --sdk_root="${ANDROID_SDK_ROOT:-$ANDROID_HOME}" || true
+          curl -L --fail --retry 3 -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-9.5.0-bin.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/temurin-17-jdk-amd64}"
+          /tmp/gradle-9.5.0/bin/gradle -p CodaAndroid :app:assembleDebug --console=plain --no-daemon
+          code=$?
+          echo "gradle exit code=$code"
+          if [ $code -ne 0 ]; then
+            tail -c 8000 build-all.log > ci-build-error.log
+            git checkout -b ci-build-log-1.0.12 || git checkout ci-build-log-1.0.12
+            git add -f ci-build-error.log
+            git commit -m "ci: build error log"
+            git push -f origin ci-build-log-1.0.12
+            exit $code
+          fi
+          cp CodaAndroid/app/build/outputs/apk/debug/app-debug.apk Coda-Android-1.0.12.apk
+          ls -lh Coda-Android-1.0.12.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.12
+          name: v1.0.12
+          target_commitish: main
+          files: Coda-Android-1.0.12.apk
+          fail_on_unmatched_files: true
+          body: |
+            ## 更新内容
+            - 修复汽水音乐无法登录：宿主新增后台验证网页（coda.ui.openPage / pageEvaluate / pageCookies / pageShow 等），支持汽水安全验证组件与登录请求转发
+            - 修复部分平台不支持扫码：Spotify 等仅支持网页授权的平台新增「打开网页登录」入口与登录态落库
