@@ -153,12 +153,12 @@ fun CarSidebar(state: CodaState, width: androidx.compose.ui.unit.Dp = SidebarWid
             }
             Box(
                 Modifier
-                    .size(44.dp)
+                    .size(52.dp)
                     .clip(CircleShape)
                     .clickable { state.push(Screen.Settings) },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Sf.gear, "设置", tint = palette.accent, modifier = Modifier.size(16.dp))
+                Icon(Sf.gear, "设置", tint = palette.accent, modifier = Modifier.size(26.dp))
             }
         }
 

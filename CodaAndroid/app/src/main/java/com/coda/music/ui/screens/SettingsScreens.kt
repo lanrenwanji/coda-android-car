@@ -271,7 +271,7 @@ fun SettingsScreen(state: CodaState, onBack: () -> Unit) {
             )
         }
         item {
-            SettingsRow(SettingsRowSpec(Sf.info_circle, "关于 Coda", "1.0.10") { state.push(Screen.About) })
+            SettingsRow(SettingsRowSpec(Sf.info_circle, "关于 Coda", "1.0.11") { state.push(Screen.About) })
         }
         item {
             SettingsRow(SettingsRowSpec(Sf.arrow_clockwise, "重看引导", null) {

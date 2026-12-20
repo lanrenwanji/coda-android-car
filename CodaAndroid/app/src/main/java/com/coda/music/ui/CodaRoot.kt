@@ -220,10 +220,20 @@ fun CodaRoot(container: AppContainer) {
             vto.addOnPreDrawListener(preDraw)
             try {
                 while (true) {
-                    delay(80)
+                    delay(90)
                     if (!chromeBackdrop.dirty) continue
+                    // 滚动/动画期间不抓图：等画面静止约 210ms 后再做一次，避免每帧软件渲染整页导致滑动卡顿。
+                    var quiet = 0
+                    while (quiet < 3) {
+                        delay(70)
+                        if (chromeBackdrop.dirty) {
+                            chromeBackdrop.dirty = false
+                            quiet = 0
+                        } else {
+                            quiet++
+                        }
+                    }
                     chromeBackdrop.dirty = false
-                    delay(70)
                     val dark = chromeBackdrop.dark
                     chromeBackdrop.suppress = true
                     val img = try {
